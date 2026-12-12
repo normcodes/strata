@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Strata navigation header preview.">
-  <title>Strata</title>
-  <link rel="stylesheet" href="./source/style/site.css?v=dropdown-slide-2">
-  <script src="./source/java/animations/navigation.js?v=white-menu-1" defer></script>
+  <meta name="description" content="Strata 3D printing systems, materials, and tools.">
+  <title>Strata — 3D printing, made precise</title>
+  <link rel="stylesheet" href="./source/style/site.css?v=storefront-carousel-1">
+  <script src="./source/java/animations/navigation.js?v=storefront-carousel-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#primary-navigation">Skip to navigation</a>
@@ -19,26 +19,15 @@
 
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
         <ul class="nav-list">
+          <li class="nav-item"><a class="nav-link" href="./">Home</a></li>
           <li class="nav-item nav-item--dropdown">
-            <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-products">Products <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>
-            <div class="dropdown" id="menu-products" aria-label="Products menu">
+            <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-shop">Shop <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>
+            <div class="dropdown" id="menu-shop" aria-label="Shop menu">
               <div class="dropdown-inner">
-                <p class="dropdown-kicker">Build your setup</p>
+                <p class="dropdown-kicker">Print with confidence</p>
                 <div class="dropdown-tiles">
-                  <div class="menu-tile"><strong>3D printers</strong><span>Explore Strata printer categories</span></div>
-                  <div class="menu-tile"><strong>Print systems</strong><span>Find the right setup for your workspace</span></div>
-                </div>
-              </div>
-            </div>
-          </li>
-          <li class="nav-item nav-item--dropdown">
-            <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-software">Software <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>
-            <div class="dropdown" id="menu-software" aria-label="Software menu">
-              <div class="dropdown-inner">
-                <p class="dropdown-kicker">Digital tools</p>
-                <div class="dropdown-tiles">
-                  <div class="menu-tile"><strong>Strata Studio</strong><span>Design and prepare your next project</span></div>
-                  <div class="menu-tile"><strong>Downloads</strong><span>Tools, drivers, and resources</span></div>
+                  <div class="menu-tile"><strong>3D printers</strong><span>Explore Strata printers and complete systems</span></div>
+                  <div class="menu-tile"><strong>Materials</strong><span>Find the right filament for your next build</span></div>
                 </div>
               </div>
             </div>
@@ -49,8 +38,8 @@
               <div class="dropdown-inner">
                 <p class="dropdown-kicker">Discover Strata</p>
                 <div class="dropdown-tiles">
-                  <div class="menu-tile"><strong>About Strata</strong><span>Learn about the Strata brand</span></div>
-                  <div class="menu-tile"><strong>Stories &amp; guides</strong><span>Ideas and project inspiration</span></div>
+                  <div class="menu-tile"><strong>About Strata</strong><span>Learn about the Strata way of making</span></div>
+                  <div class="menu-tile"><strong>Stories &amp; guides</strong><span>Ideas, projects, and practical inspiration</span></div>
                 </div>
               </div>
             </div>
@@ -71,12 +60,53 @@
       </nav>
 
       <div class="header-actions">
-        <span class="store-button">Store</span>
-        <span class="account-icon" role="img" aria-label="Account">
+        <a class="store-button" href="#shop">Store</a>
+        <a class="account-icon" href="#account" aria-label="Account">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.8-3.4 3.1-5.2 6.5-5.2s5.7 1.8 6.5 5.2"/></svg>
-        </span>
+        </a>
       </div>
     </div>
   </header>
+
+  <main>
+    <section class="hero-carousel" aria-label="Featured Strata products">
+      <div class="hero-track">
+        <article class="hero-slide is-active" data-slide="0" aria-hidden="false">
+          <img src="./assets/images/hero-1.jpg" alt="Strata 3D printer producing a geometric part">
+          <div class="hero-shade"></div>
+          <div class="hero-content"><p class="hero-eyebrow">The Strata system</p><h1>Precision, made tangible.</h1><p>Professional 3D printing built for the ideas you refuse to compromise.</p><a class="hero-cta" href="#shop">Shop printers</a></div>
+        </article>
+        <article class="hero-slide" data-slide="1" aria-hidden="true">
+          <img src="./assets/images/hero-2.jpg" alt="Close-up of a 3D printer nozzle laying filament">
+          <div class="hero-shade"></div>
+          <div class="hero-content"><p class="hero-eyebrow">Every layer matters</p><h2>Details that hold up.</h2><p>Repeatable results, clean edges, and control from first layer to final form.</p><a class="hero-cta" href="#shop">Find your setup</a></div>
+        </article>
+        <article class="hero-slide" data-slide="2" aria-hidden="true">
+          <img src="./assets/images/hero-3.jpg" alt="Creative workshop with Strata 3D printers">
+          <div class="hero-shade"></div>
+          <div class="hero-content"><p class="hero-eyebrow">Make more room for ideas</p><h2>Built for the workbench.</h2><p>Simple, capable tools that keep your next project moving.</p><a class="hero-cta" href="#shop">Explore the range</a></div>
+        </article>
+        <article class="hero-slide" data-slide="3" aria-hidden="true">
+          <img src="./assets/images/hero-4.jpg" alt="Sculptural 3D printed object beside a printer">
+          <div class="hero-shade"></div>
+          <div class="hero-content"><p class="hero-eyebrow">Form follows possibility</p><h2>Turn the impossible around.</h2><p>From first sketch to finished object, make the shape you see in your head.</p><a class="hero-cta" href="#shop">See what's possible</a></div>
+        </article>
+        <article class="hero-slide" data-slide="4" aria-hidden="true">
+          <img src="./assets/images/hero-5.jpg" alt="Lineup of Strata printed components and a professional printer">
+          <div class="hero-shade"></div>
+          <div class="hero-content"><p class="hero-eyebrow">Your next build starts here</p><h2>Print with purpose.</h2><p>Reliable systems and considered materials for makers who keep going.</p><a class="hero-cta" href="#shop">Start making</a></div>
+        </article>
+      </div>
+      <button class="hero-arrow hero-arrow--prev" type="button" aria-label="Previous featured image"><span aria-hidden="true">←</span></button>
+      <button class="hero-arrow hero-arrow--next" type="button" aria-label="Next featured image"><span aria-hidden="true">→</span></button>
+      <div class="hero-dots" role="tablist" aria-label="Featured images">
+        <button class="hero-dot is-active" type="button" role="tab" aria-label="Show featured image 1" aria-selected="true" data-slide-to="0"><span></span></button>
+        <button class="hero-dot" type="button" role="tab" aria-label="Show featured image 2" aria-selected="false" data-slide-to="1"><span></span></button>
+        <button class="hero-dot" type="button" role="tab" aria-label="Show featured image 3" aria-selected="false" data-slide-to="2"><span></span></button>
+        <button class="hero-dot" type="button" role="tab" aria-label="Show featured image 4" aria-selected="false" data-slide-to="3"><span></span></button>
+        <button class="hero-dot" type="button" role="tab" aria-label="Show featured image 5" aria-selected="false" data-slide-to="4"><span></span></button>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
