@@ -1,0 +1,34 @@
+{
+  "hero": [
+    {
+      "header": "Precision, made tangible.",
+      "desc": "Professional 3D printing built for the ideas you refuse to compromise.",
+      "alt": "Strata 3D printer producing a geometric part",
+      "image": "hero-1.jpg"
+    },
+    {
+      "header": "Details that hold up.",
+      "desc": "Repeatable results, clean edges, and control from first layer to final form.",
+      "alt": "Close-up of a 3D printer nozzle laying filament",
+      "image": "hero-2.jpg"
+    },
+    {
+      "header": "Built for the workbench.",
+      "desc": "Simple, capable tools that keep your next project moving.",
+      "alt": "Creative workshop with Strata 3D printers",
+      "image": "hero-3.jpg"
+    },
+    {
+      "header": "Turn the impossible around.",
+      "desc": "From first sketch to finished object, make the shape you see in your head.",
+      "alt": "Sculptural 3D printed object beside a printer",
+      "image": "hero-4.jpg"
+    },
+    {
+      "header": "Print with purpose.",
+      "desc": "Reliable systems and considered materials for makers who keep going.",
+      "alt": "Lineup of Strata printed components and a professional printer",
+      "image": "hero-5.jpg"
+    }
+  ]
+}

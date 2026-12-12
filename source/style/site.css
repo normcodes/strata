@@ -160,8 +160,13 @@ body:has(.nav-item--dropdown:focus-within)::before { opacity: 1; }
 main { min-height: calc(100vh - 68px); background: #080b0a; }
 .hero-carousel { position: relative; min-height: calc(100vh - 68px); overflow: hidden; background: #080b0a; color: #fff; }
 .hero-track { position: absolute; inset: 0; }
-.hero-slide { position: absolute; inset: 0; overflow: hidden; opacity: 0; visibility: hidden; transform: translateX(5%); transition: opacity .7s ease, transform .9s cubic-bezier(.22, .8, .32, 1), visibility 0s linear .9s; }
-.hero-slide.is-active { opacity: 1; visibility: visible; transform: translateX(0); transition-delay: 0s; }
+.hero-slide { position: absolute; inset: 0; overflow: hidden; opacity: 1; visibility: hidden; transform: translateX(100%); transition: transform .9s cubic-bezier(.22, .8, .32, 1), visibility 0s linear .9s; }
+.hero-slide.is-active { visibility: visible; transform: translateX(0); transition-delay: 0s; }
+.hero-slide.is-entering-right { visibility: visible; transform: translateX(100%); }
+.hero-slide.is-entering-left { visibility: visible; transform: translateX(-100%); }
+.hero-slide.is-leaving-left, .hero-slide.is-leaving-right { visibility: visible; }
+.hero-slide.is-leaving-left { transform: translateX(-100%); }
+.hero-slide.is-leaving-right { transform: translateX(100%); }
 .hero-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3, 7, 5, .83) 0%, rgba(3, 7, 5, .52) 34%, rgba(3, 7, 5, .06) 72%, rgba(3, 7, 5, .22) 100%); }
 .hero-content { position: absolute; z-index: 2; top: 50%; left: clamp(24px, 8vw, 132px); width: min(480px, calc(100% - 48px)); transform: translateY(-50%); }

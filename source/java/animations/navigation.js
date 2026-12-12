@@ -83,47 +83,102 @@
   const carousel = document.querySelector(".hero-carousel");
   if (!carousel) return;
 
-  const slides = [...carousel.querySelectorAll(".hero-slide")];
-  const dots = [...carousel.querySelectorAll(".hero-dot")];
-  const previousButton = carousel.querySelector(".hero-arrow--prev");
-  const nextButton = carousel.querySelector(".hero-arrow--next");
-  const slideDuration = 6000;
-  let activeSlide = 0;
-  let timer;
+  const loadCarousel = async () => {
+    const response = await fetch(carousel.dataset.settings);
+    if (!response.ok) throw new Error(`Unable to load ${carousel.dataset.settings}`);
+    const settings = await response.json();
+    const entries = Array.isArray(settings.hero) ? settings.hero : [];
+    const track = carousel.querySelector(".hero-track");
+    const dotsContainer = carousel.querySelector(".hero-dots");
 
-  const restartDotProgress = (dot) => {
-    const progress = dot.querySelector("span");
-    if (!progress) return;
-    progress.style.animation = "none";
-    void progress.offsetWidth;
-    progress.style.animation = "";
+    entries.forEach((entry, index) => {
+      const slide = document.createElement("article");
+      slide.className = `hero-slide${index === 0 ? " is-active" : ""}`;
+      slide.dataset.slide = String(index);
+      slide.setAttribute("aria-hidden", String(index !== 0));
+      const heading = document.createElement(index === 0 ? "h1" : "h2");
+      heading.textContent = entry.header;
+      slide.innerHTML = `<img src="./assets/images/${encodeURIComponent(entry.image)}" alt=""><div class="hero-shade"></div><div class="hero-content"><p class="hero-eyebrow">The Strata system</p><div class="hero-heading"></div><p class="hero-description"></p><a class="hero-cta" href="#shop">Shop printers</a></div>`;
+      const image = slide.querySelector("img");
+      image.alt = entry.alt || entry.header;
+      image.title = entry.alt || entry.header;
+      slide.querySelector(".hero-heading").replaceWith(heading);
+      slide.querySelector(".hero-description").textContent = entry.desc;
+      track.append(slide);
+
+      const dot = document.createElement("button");
+      dot.className = `hero-dot${index === 0 ? " is-active" : ""}`;
+      dot.type = "button";
+      dot.role = "tab";
+      dot.ariaLabel = `Show featured image ${index + 1}`;
+      dot.ariaSelected = String(index === 0);
+      dot.dataset.slideTo = String(index);
+      dot.innerHTML = "<span></span>";
+      dotsContainer.append(dot);
+    });
+
+    const slides = [...track.querySelectorAll(".hero-slide")];
+    const dots = [...dotsContainer.querySelectorAll(".hero-dot")];
+    const previousButton = carousel.querySelector(".hero-arrow--prev");
+    const nextButton = carousel.querySelector(".hero-arrow--next");
+    const slideDuration = 6000;
+    let activeSlide = 0;
+    let timer;
+    let transitionTimer;
+
+    const restartDotProgress = (dot) => {
+      const progress = dot.querySelector("span");
+      if (!progress) return;
+      progress.style.animation = "none";
+      void progress.offsetWidth;
+      progress.style.animation = "";
+    };
+
+    const showSlide = (nextIndex, direction = 1, initial = false) => {
+      const target = (nextIndex + slides.length) % slides.length;
+      if (target === activeSlide && !initial) return;
+      const current = slides[activeSlide];
+      const next = slides[target];
+      window.clearTimeout(transitionTimer);
+
+      if (initial) {
+        next.classList.add("is-active");
+      } else {
+        next.classList.add(direction > 0 ? "is-entering-right" : "is-entering-left");
+        next.offsetWidth;
+        current.classList.remove("is-active", "is-leaving-left", "is-leaving-right");
+        current.classList.add(direction > 0 ? "is-leaving-left" : "is-leaving-right");
+        next.classList.remove("is-entering-right", "is-entering-left");
+        next.classList.add("is-active");
+        transitionTimer = window.setTimeout(() => {
+          current.classList.remove("is-leaving-left", "is-leaving-right");
+          current.setAttribute("aria-hidden", "true");
+        }, 950);
+      }
+      activeSlide = target;
+      next.setAttribute("aria-hidden", "false");
+      dots.forEach((dot, index) => {
+        const active = index === activeSlide;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-selected", String(active));
+        if (active) restartDotProgress(dot);
+      });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => showSlide(activeSlide + 1, 1), slideDuration);
+    };
+
+    previousButton?.addEventListener("click", () => showSlide(activeSlide - 1, -1));
+    nextButton?.addEventListener("click", () => showSlide(activeSlide + 1, 1));
+    dots.forEach((dot) => dot.addEventListener("click", () => {
+      const target = Number(dot.dataset.slideTo);
+      showSlide(target, target >= activeSlide ? 1 : -1);
+    }));
+    carousel.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") showSlide(activeSlide - 1, -1);
+      if (event.key === "ArrowRight") showSlide(activeSlide + 1, 1);
+    });
+    showSlide(0, 1, true);
   };
 
-  const showSlide = (nextIndex) => {
-    activeSlide = (nextIndex + slides.length) % slides.length;
-    slides.forEach((slide, index) => {
-      const active = index === activeSlide;
-      slide.classList.toggle("is-active", active);
-      slide.setAttribute("aria-hidden", String(!active));
-    });
-    dots.forEach((dot, index) => {
-      const active = index === activeSlide;
-      dot.classList.toggle("is-active", active);
-      dot.setAttribute("aria-selected", String(active));
-      if (active) restartDotProgress(dot);
-    });
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => showSlide(activeSlide + 1), slideDuration);
-  };
-
-  previousButton?.addEventListener("click", () => showSlide(activeSlide - 1));
-  nextButton?.addEventListener("click", () => showSlide(activeSlide + 1));
-  dots.forEach((dot) => {
-    dot.addEventListener("click", () => showSlide(Number(dot.dataset.slideTo)));
-  });
-  carousel.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft") showSlide(activeSlide - 1);
-    if (event.key === "ArrowRight") showSlide(activeSlide + 1);
-  });
-  showSlide(0);
+  loadCarousel().catch((error) => console.error("Strata carousel:", error));
 })();

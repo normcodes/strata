@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Strata 3D printing systems, materials, and tools.">
   <title>Strata — 3D printing, made precise</title>
-  <link rel="stylesheet" href="./source/style/site.css?v=storefront-carousel-1">
-  <script src="./source/java/animations/navigation.js?v=storefront-carousel-1" defer></script>
+  <link rel="stylesheet" href="./source/style/site.css?v=carousel-settings-2">
+  <script src="./source/java/animations/navigation.js?v=carousel-settings-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#primary-navigation">Skip to navigation</a>
@@ -69,43 +69,11 @@
   </header>
 
   <main>
-    <section class="hero-carousel" aria-label="Featured Strata products">
-      <div class="hero-track">
-        <article class="hero-slide is-active" data-slide="0" aria-hidden="false">
-          <img src="./assets/images/hero-1.jpg" alt="Strata 3D printer producing a geometric part">
-          <div class="hero-shade"></div>
-          <div class="hero-content"><p class="hero-eyebrow">The Strata system</p><h1>Precision, made tangible.</h1><p>Professional 3D printing built for the ideas you refuse to compromise.</p><a class="hero-cta" href="#shop">Shop printers</a></div>
-        </article>
-        <article class="hero-slide" data-slide="1" aria-hidden="true">
-          <img src="./assets/images/hero-2.jpg" alt="Close-up of a 3D printer nozzle laying filament">
-          <div class="hero-shade"></div>
-          <div class="hero-content"><p class="hero-eyebrow">Every layer matters</p><h2>Details that hold up.</h2><p>Repeatable results, clean edges, and control from first layer to final form.</p><a class="hero-cta" href="#shop">Find your setup</a></div>
-        </article>
-        <article class="hero-slide" data-slide="2" aria-hidden="true">
-          <img src="./assets/images/hero-3.jpg" alt="Creative workshop with Strata 3D printers">
-          <div class="hero-shade"></div>
-          <div class="hero-content"><p class="hero-eyebrow">Make more room for ideas</p><h2>Built for the workbench.</h2><p>Simple, capable tools that keep your next project moving.</p><a class="hero-cta" href="#shop">Explore the range</a></div>
-        </article>
-        <article class="hero-slide" data-slide="3" aria-hidden="true">
-          <img src="./assets/images/hero-4.jpg" alt="Sculptural 3D printed object beside a printer">
-          <div class="hero-shade"></div>
-          <div class="hero-content"><p class="hero-eyebrow">Form follows possibility</p><h2>Turn the impossible around.</h2><p>From first sketch to finished object, make the shape you see in your head.</p><a class="hero-cta" href="#shop">See what's possible</a></div>
-        </article>
-        <article class="hero-slide" data-slide="4" aria-hidden="true">
-          <img src="./assets/images/hero-5.jpg" alt="Lineup of Strata printed components and a professional printer">
-          <div class="hero-shade"></div>
-          <div class="hero-content"><p class="hero-eyebrow">Your next build starts here</p><h2>Print with purpose.</h2><p>Reliable systems and considered materials for makers who keep going.</p><a class="hero-cta" href="#shop">Start making</a></div>
-        </article>
-      </div>
+    <section class="hero-carousel" data-settings="./source/config/settings.json" aria-label="Featured Strata products">
+      <div class="hero-track" aria-live="polite"></div>
       <button class="hero-arrow hero-arrow--prev" type="button" aria-label="Previous featured image"><span aria-hidden="true">←</span></button>
       <button class="hero-arrow hero-arrow--next" type="button" aria-label="Next featured image"><span aria-hidden="true">→</span></button>
-      <div class="hero-dots" role="tablist" aria-label="Featured images">
-        <button class="hero-dot is-active" type="button" role="tab" aria-label="Show featured image 1" aria-selected="true" data-slide-to="0"><span></span></button>
-        <button class="hero-dot" type="button" role="tab" aria-label="Show featured image 2" aria-selected="false" data-slide-to="1"><span></span></button>
-        <button class="hero-dot" type="button" role="tab" aria-label="Show featured image 3" aria-selected="false" data-slide-to="2"><span></span></button>
-        <button class="hero-dot" type="button" role="tab" aria-label="Show featured image 4" aria-selected="false" data-slide-to="3"><span></span></button>
-        <button class="hero-dot" type="button" role="tab" aria-label="Show featured image 5" aria-selected="false" data-slide-to="4"><span></span></button>
-      </div>
+      <div class="hero-dots" role="tablist" aria-label="Featured images"></div>
     </section>
   </main>
 </body>
