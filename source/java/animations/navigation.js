@@ -88,14 +88,9 @@
     if (!response.ok) throw new Error(`Unable to load ${carousel.dataset.settings}`);
     const settings = await response.json();
     const entries = Array.isArray(settings.hero) ? settings.hero : [];
-    await Promise.all(entries.map((entry) => new Promise((resolve, reject) => {
-      const image = new Image();
-      image.onload = resolve;
-      image.onerror = reject;
-      image.src = `./assets/images/${encodeURIComponent(entry.image)}`;
-    })));
     const track = carousel.querySelector(".hero-track");
     const dotsContainer = carousel.querySelector(".hero-dots");
+    carousel.classList.add("is-loading");
 
     entries.forEach((entry, index) => {
       const slide = document.createElement("article");
@@ -108,6 +103,15 @@
       const image = slide.querySelector("img");
       image.alt = entry.alt || entry.header;
       image.title = entry.alt || entry.header;
+      slide.classList.add("is-loading");
+      image.addEventListener("load", () => {
+        slide.classList.remove("is-loading");
+        if (index === 0) {
+          carousel.classList.remove("is-loading");
+          firstImageReady = true;
+          if (activeSlide === 0) armTimer();
+        }
+      }, { once: true });
       slide.querySelector(".hero-heading").replaceWith(heading);
       slide.querySelector(".hero-description").textContent = entry.desc;
       track.append(slide);
@@ -138,6 +142,12 @@
     let activeSlide = 0;
     let timer;
     let transitionTimer;
+    let firstImageReady = false;
+
+    const armTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => showSlide(activeSlide + 1, 1), slideDuration);
+    };
 
     const restartDotProgress = (dot) => {
       const progress = dot.querySelector("span");
@@ -177,8 +187,7 @@
         dot.setAttribute("aria-selected", String(active));
         if (active) restartDotProgress(dot);
       });
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => showSlide(activeSlide + 1, 1), slideDuration);
+      if (firstImageReady) armTimer();
 
       if (wrapsForward) {
         transitionTimer = window.setTimeout(() => {
@@ -205,6 +214,13 @@
       if (event.key === "ArrowRight") showSlide(activeSlide + 1, 1);
     });
     showSlide(0, 1, true);
+    const firstImage = slides[0]?.querySelector("img");
+    if (firstImage?.complete && firstImage.naturalWidth > 0) {
+      slides[0].classList.remove("is-loading");
+      carousel.classList.remove("is-loading");
+      firstImageReady = true;
+      armTimer();
+    }
   };
 
   loadCarousel().catch((error) => console.error("Strata carousel:", error));
