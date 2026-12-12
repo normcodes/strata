@@ -88,6 +88,12 @@
     if (!response.ok) throw new Error(`Unable to load ${carousel.dataset.settings}`);
     const settings = await response.json();
     const entries = Array.isArray(settings.hero) ? settings.hero : [];
+    await Promise.all(entries.map((entry) => new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = `./assets/images/${encodeURIComponent(entry.image)}`;
+    })));
     const track = carousel.querySelector(".hero-track");
     const dotsContainer = carousel.querySelector(".hero-dots");
 
@@ -117,11 +123,18 @@
       dotsContainer.append(dot);
     });
 
+    const firstSlide = track.querySelector(".hero-slide");
+    const loopSlide = firstSlide.cloneNode(true);
+    loopSlide.classList.remove("is-active");
+    loopSlide.setAttribute("aria-hidden", "true");
+    track.append(loopSlide);
+
     const slides = [...track.querySelectorAll(".hero-slide")];
     const dots = [...dotsContainer.querySelectorAll(".hero-dot")];
     const previousButton = carousel.querySelector(".hero-arrow--prev");
     const nextButton = carousel.querySelector(".hero-arrow--next");
-    const slideDuration = 6000;
+    const slideCount = entries.length;
+    const slideDuration = 5000;
     let activeSlide = 0;
     let timer;
     let transitionTimer;
@@ -135,7 +148,8 @@
     };
 
     const showSlide = (nextIndex, direction = 1, initial = false) => {
-      const target = (nextIndex + slides.length) % slides.length;
+      const wrapsForward = direction > 0 && activeSlide === slideCount - 1 && nextIndex >= slideCount;
+      const target = wrapsForward ? slideCount : (nextIndex + slideCount) % slideCount;
       if (target === activeSlide && !initial) return;
       const current = slides[activeSlide];
       const next = slides[target];
@@ -158,13 +172,26 @@
       activeSlide = target;
       next.setAttribute("aria-hidden", "false");
       dots.forEach((dot, index) => {
-        const active = index === activeSlide;
+        const active = index === (wrapsForward ? 0 : activeSlide);
         dot.classList.toggle("is-active", active);
         dot.setAttribute("aria-selected", String(active));
         if (active) restartDotProgress(dot);
       });
       window.clearTimeout(timer);
       timer = window.setTimeout(() => showSlide(activeSlide + 1, 1), slideDuration);
+
+      if (wrapsForward) {
+        transitionTimer = window.setTimeout(() => {
+          next.classList.remove("is-active", "is-leaving-left", "is-leaving-right", "is-entering-right", "is-entering-left");
+          next.setAttribute("aria-hidden", "true");
+          firstSlide.style.transition = "none";
+          firstSlide.classList.add("is-active");
+          firstSlide.setAttribute("aria-hidden", "false");
+          void firstSlide.offsetWidth;
+          firstSlide.style.transition = "";
+          activeSlide = 0;
+        }, 950);
+      }
     };
 
     previousButton?.addEventListener("click", () => showSlide(activeSlide - 1, -1));
