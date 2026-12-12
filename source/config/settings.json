@@ -30,5 +30,13 @@
       "alt": "Lineup of Strata printed components and a professional printer",
       "image": "hero-5.jpg"
     }
+  ],
+  "filaments": [
+    { "name": "Strata PLA · Graphite", "amount": "920 g left", "color": "#252b2a" },
+    { "name": "Strata PLA · Alpine White", "amount": "680 g left", "color": "#eef2ed" },
+    { "name": "Strata PLA · Signal Green", "amount": "510 g left", "color": "#0aaa4f" },
+    { "name": "Strata PLA · Ember Orange", "amount": "340 g left", "color": "#dd6b38" },
+    { "name": "Strata PLA · Cobalt Blue", "amount": "760 g left", "color": "#2868a8" },
+    { "name": "Strata PLA · Soft Lilac", "amount": "250 g left", "color": "#a58bc2" }
   ]
 }

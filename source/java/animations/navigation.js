@@ -88,6 +88,24 @@
     if (!response.ok) throw new Error(`Unable to load ${carousel.dataset.settings}`);
     const settings = await response.json();
     const entries = Array.isArray(settings.hero) ? settings.hero : [];
+    const filamentGrid = document.querySelector("[data-filaments]");
+    if (filamentGrid && Array.isArray(settings.filaments)) {
+      settings.filaments.forEach((filament) => {
+        const button = document.createElement("button");
+        button.className = "filament-option";
+        button.type = "button";
+        button.title = `${filament.name} — ${filament.amount}`;
+        button.innerHTML = `<span class="filament-icon"><img src="./assets/images/filament-placeholder.svg" alt=""></span><span class="filament-meta"><strong></strong><small></small></span><span class="filament-swatch"></span>`;
+        button.querySelector(".filament-icon").style.setProperty("--filament-color", filament.color || "#87948b");
+        button.querySelector(".filament-meta strong").textContent = filament.name;
+        button.querySelector(".filament-meta small").textContent = filament.amount;
+        button.querySelector(".filament-swatch").style.backgroundColor = filament.color || "#87948b";
+        button.addEventListener("click", () => {
+          window.location.hash = "shop";
+        });
+        filamentGrid.append(button);
+      });
+    }
     const track = carousel.querySelector(".hero-track");
     const dotsContainer = carousel.querySelector(".hero-dots");
     carousel.classList.add("is-loading");
