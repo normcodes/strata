@@ -16,7 +16,7 @@
     cancelClose(item);
     closeTimers.set(item, window.setTimeout(() => {
       if (!item.matches(":hover") && !item.contains(document.activeElement)) setDropdownOpen(item, false);
-    }, 140));
+    }, 180));
   };
 
   const setDropdownOpen = (item, open) => {
