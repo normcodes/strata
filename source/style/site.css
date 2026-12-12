@@ -19,6 +19,20 @@ body { margin: 0; min-width: 320px; }
 a { color: inherit; }
 button { font: inherit; }
 
+body::before {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: rgba(0, 0, 0, .46);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+body:has(.nav-item--dropdown.is-open)::before,
+body:has(.nav-item--dropdown:hover)::before,
+body:has(.nav-item--dropdown:focus-within)::before { opacity: 1; }
+
 .skip-link {
   position: fixed;
   z-index: 100;
@@ -82,7 +96,7 @@ button { font: inherit; }
 
 .dropdown {
   position: absolute;
-  top: 100%;
+  top: 0;
   right: 0;
   left: 0;
   width: 100%;
@@ -96,7 +110,7 @@ button { font: inherit; }
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-100%);
-  transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+  transition: top .22s cubic-bezier(.22, .8, .32, 1), opacity .16s ease, transform .22s cubic-bezier(.22, .8, .32, 1), visibility .16s ease;
 }
 .dropdown-inner { width: min(100% - 48px, 1180px); margin: 0 auto; }
 .dropdown-kicker { margin: 0 0 13px 2px; color: #637168; font-size: 10px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
@@ -122,7 +136,7 @@ button { font: inherit; }
 @media (min-width: 981px) {
   .nav-item--dropdown:hover > .dropdown,
   .nav-item--dropdown:focus-within > .dropdown,
-  .nav-item--dropdown.is-open > .dropdown { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+  .nav-item--dropdown.is-open > .dropdown { top: 100%; opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 }
 
 @media (max-width: 1180px) and (min-width: 981px) {
@@ -145,7 +159,7 @@ button { font: inherit; }
   .nav-trigger { min-height: 40px; font-size: 12px; }
   .dropdown { padding: 17px 0 20px; }
   .dropdown-inner { width: calc(100% - 32px); }
-  .nav-item--dropdown.is-open > .dropdown { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+  .nav-item--dropdown.is-open > .dropdown { top: 100%; opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 }
 
 @media (max-width: 560px) {

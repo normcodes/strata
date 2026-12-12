@@ -4,6 +4,20 @@
 
   const touchLayout = window.matchMedia("(max-width: 980px)");
   const dropdownItems = [...navigation.querySelectorAll(".nav-item--dropdown")];
+  const closeTimers = new WeakMap();
+
+  const cancelClose = (item) => {
+    const timer = closeTimers.get(item);
+    if (timer) window.clearTimeout(timer);
+    closeTimers.delete(item);
+  };
+
+  const closeAfterLeaving = (item) => {
+    cancelClose(item);
+    closeTimers.set(item, window.setTimeout(() => {
+      if (!item.matches(":hover") && !item.contains(document.activeElement)) setDropdownOpen(item, false);
+    }, 140));
+  };
 
   const setDropdownOpen = (item, open) => {
     item.classList.toggle("is-open", open);
@@ -12,24 +26,26 @@
 
   const closeDropdowns = (except = null) => {
     dropdownItems.forEach((item) => {
-      if (item !== except) setDropdownOpen(item, false);
+      if (item !== except) {
+        cancelClose(item);
+        setDropdownOpen(item, false);
+      }
     });
   };
 
   dropdownItems.forEach((item) => {
     const trigger = item.querySelector(".nav-trigger");
 
-    item.addEventListener("mouseenter", () => {
+    item.addEventListener("pointerenter", () => {
+      cancelClose(item);
       if (!touchLayout.matches) {
         closeDropdowns(item);
         setDropdownOpen(item, true);
       }
     });
 
-    item.addEventListener("mouseleave", () => {
-      if (!touchLayout.matches && !item.contains(document.activeElement)) {
-        setDropdownOpen(item, false);
-      }
+    item.addEventListener("pointerleave", () => {
+      if (!touchLayout.matches) closeAfterLeaving(item);
     });
 
     item.addEventListener("focusin", () => {
@@ -40,7 +56,7 @@
     });
 
     item.addEventListener("focusout", (event) => {
-      if (!item.contains(event.relatedTarget)) setDropdownOpen(item, false);
+      if (!item.contains(event.relatedTarget)) closeAfterLeaving(item);
     });
 
     trigger.addEventListener("click", () => {
