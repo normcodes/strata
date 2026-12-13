@@ -1,6 +1,6 @@
 (() => {
   const firebaseConfig = {
-    apiKey: "AIzaSyClLQ7ikdCVlGplJe8ZmZi55XJp1GOXro",
+    apiKey: "AIzaSyDuKfgINUsqsOaOEVHgXjH0qH8UmufzhC8",
     authDomain: "strata-e9a39.firebaseapp.com",
     projectId: "strata-e9a39",
     storageBucket: "strata-e9a39.firebasestorage.app",
