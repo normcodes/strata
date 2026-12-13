@@ -59,7 +59,8 @@
       if (!item.contains(event.relatedTarget)) closeAfterLeaving(item);
     });
 
-    trigger.addEventListener("click", () => {
+    trigger.addEventListener("click", (event) => {
+      if (trigger.matches("a[href$='shop.html']")) event.preventDefault();
       const shouldOpen = !item.classList.contains("is-open");
       closeDropdowns(item);
       setDropdownOpen(item, shouldOpen);
@@ -89,14 +90,59 @@
       .then(([settings, filamentSettings]) => {
         const items = Array.isArray(settings.items) ? settings.items : [];
         const filaments = Array.isArray(filamentSettings.filaments) ? filamentSettings.filaments : [];
+        let cartCount = 0;
+        const updateCartCount = () => {
+          document.querySelectorAll("[data-cart-count]").forEach((counter) => {
+            counter.textContent = String(cartCount);
+            counter.closest("[aria-label]")?.setAttribute("aria-label", `Cart, ${cartCount} items`);
+          });
+        };
         itemsGrid.replaceChildren(...items.map((item) => {
           const card = document.createElement("article");
           card.className = "item-card";
-          card.innerHTML = `<div class="item-image"><img alt=""></div><div class="item-details"><h3></h3><p></p><div class="filament-picker"><span class="filament-picker-label">Choose a color</span><div class="filament-choices" role="radiogroup" aria-label="Available colors"></div></div><div class="item-buy"><button class="cart-button" type="button">Add to cart</button></div></div>`;
-          const image = card.querySelector("img");
-          image.src = `./assets/images/${encodeURIComponent(item.image)}`;
-          image.alt = item.text || "Printed item";
-          image.title = item.text || "Printed item";
+          const itemImages = Array.isArray(item.images) && item.images.length ? item.images : [item.image];
+          const hasGallery = itemImages.length > 1;
+          card.innerHTML = `<div class="item-image${hasGallery ? " item-image--carousel" : ""}"><div class="item-image-track"></div>${hasGallery ? '<button class="item-arrow item-arrow--prev" type="button" aria-label="Previous item image">←</button><button class="item-arrow item-arrow--next" type="button" aria-label="Next item image">→</button><div class="item-image-dots" role="tablist" aria-label="Item images"></div>' : ""}</div><div class="item-details"><h3></h3><p></p><div class="filament-picker"><span class="filament-picker-label">Choose a color</span><div class="filament-choices" role="radiogroup" aria-label="Available colors"></div></div><div class="item-buy"><button class="cart-button" type="button">Add to cart</button></div></div>`;
+          const imageTrack = card.querySelector(".item-image-track");
+          itemImages.forEach((imageName, imageIndex) => {
+            const image = document.createElement("img");
+            image.src = `./assets/images/${encodeURIComponent(imageName)}`;
+            image.alt = item.text || "Printed item";
+            image.title = item.text || "Printed item";
+            image.className = imageIndex === 0 ? "is-active" : "";
+            imageTrack.append(image);
+          });
+          if (hasGallery) {
+            const gallery = card.querySelector(".item-image--carousel");
+            const galleryImages = [...gallery.querySelectorAll(".item-image-track img")];
+            const galleryDots = gallery.querySelector(".item-image-dots");
+            let galleryIndex = 0;
+            const showGalleryImage = (nextIndex, direction = 1) => {
+              const target = (nextIndex + galleryImages.length) % galleryImages.length;
+              if (target === galleryIndex) return;
+              const current = galleryImages[galleryIndex];
+              const next = galleryImages[target];
+              next.classList.add(direction > 0 ? "is-entering-right" : "is-entering-left");
+              next.offsetWidth;
+              current.classList.add(direction > 0 ? "is-leaving-left" : "is-leaving-right");
+              next.classList.remove("is-entering-right", "is-entering-left");
+              next.classList.add("is-active");
+              window.setTimeout(() => current.classList.remove("is-active", "is-leaving-left", "is-leaving-right"), 650);
+              galleryIndex = target;
+              galleryDots.querySelectorAll("button").forEach((dot, index) => dot.classList.toggle("is-active", index === galleryIndex));
+            };
+            itemImages.forEach((_, imageIndex) => {
+              const dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = imageIndex === 0 ? "is-active" : "";
+              dot.ariaLabel = `Show item image ${imageIndex + 1}`;
+              dot.addEventListener("click", () => showGalleryImage(imageIndex, imageIndex >= galleryIndex ? 1 : -1));
+              galleryDots.append(dot);
+            });
+            gallery.querySelector(".item-arrow--prev").addEventListener("click", () => showGalleryImage(galleryIndex - 1, -1));
+            gallery.querySelector(".item-arrow--next").addEventListener("click", () => showGalleryImage(galleryIndex + 1, 1));
+            window.setInterval(() => showGalleryImage(galleryIndex + 1, 1), 5000);
+          }
           card.querySelector("h3").textContent = item.text || "Printed item";
           card.querySelector("p").textContent = item.description || "Made to order by Strata.";
           const choices = card.querySelector(".filament-choices");
@@ -125,6 +171,8 @@
           });
           card.querySelector(".cart-button").addEventListener("click", (event) => {
             const button = event.currentTarget;
+            cartCount += 1;
+            updateCartCount();
             button.classList.add("is-added");
             button.textContent = "Added";
             window.setTimeout(() => {
@@ -145,7 +193,17 @@
     const response = await fetch(carousel.dataset.settings);
     if (!response.ok) throw new Error(`Unable to load ${carousel.dataset.settings}`);
     const settings = await response.json();
-    const entries = Array.isArray(settings.hero) ? settings.hero : [];
+    const entries = Array.isArray(settings.hero) ? [...settings.hero] : [];
+    await Promise.all(entries.map((entry) => new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = `./assets/images/${encodeURIComponent(entry.image)}`;
+    })));
+    for (let index = entries.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [entries[index], entries[randomIndex]] = [entries[randomIndex], entries[index]];
+    }
     const track = carousel.querySelector(".hero-track");
     const dotsContainer = carousel.querySelector(".hero-dots");
     carousel.classList.add("is-loading");
@@ -157,7 +215,7 @@
       slide.setAttribute("aria-hidden", String(index !== 0));
       const heading = document.createElement(index === 0 ? "h1" : "h2");
       heading.textContent = entry.header;
-      slide.innerHTML = `<img src="./assets/images/${encodeURIComponent(entry.image)}" alt=""><div class="hero-shade"></div><div class="hero-content"><p class="hero-eyebrow">The Strata system</p><div class="hero-heading"></div><p class="hero-description"></p><a class="hero-cta" href="#shop">Shop printers</a></div>`;
+      slide.innerHTML = `<img src="./assets/images/${encodeURIComponent(entry.image)}" alt=""><div class="hero-shade"></div><div class="hero-content"><p class="hero-eyebrow">The Strata system</p><div class="hero-heading"></div><p class="hero-description"></p><a class="hero-cta" href="#shop">Shop printed objects</a></div>`;
       const image = slide.querySelector("img");
       image.alt = entry.alt || entry.header;
       image.title = entry.alt || entry.header;
