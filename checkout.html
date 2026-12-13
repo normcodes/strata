@@ -36,12 +36,17 @@
             <label>Delivery method<select name="deliveryMethod" data-delivery-method><option value="standard">Standard delivery — estimate pending</option><option value="pickup">Local pickup — estimate pending</option></select></label>
             <button class="location-button" type="button" data-use-location>Use my current location</button>
             <p class="location-status" data-location-status>Location is optional. You can enter an address instead.</p>
-            <label>Payment method<select name="paymentMethod" data-payment-method><option value="card">Credit / debit card</option><option value="person" data-pay-in-person hidden>Pay in person — available near CCCS</option></select></label>
-            <div class="payment-fields" data-card-fields>
-              <label>Card number<input inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"></label>
-              <div class="payment-field-row"><label>Expiration<input inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY"></label><label>Security code<input inputmode="numeric" autocomplete="cc-csc" placeholder="CVC"></label></div>
-            </div>
-            <p class="pay-person-note" data-pay-person-note hidden>Pay in person is available only when your current location is near a CCCS site in South Philadelphia. No payment is submitted here.</p>
+            <details class="checkout-disclosure" open>
+              <summary><span>Payment method</span><strong data-payment-summary>Credit / debit card</strong></summary>
+              <div class="checkout-disclosure-body">
+                <label>Choose payment method<select name="paymentMethod" data-payment-method><option value="card">Credit / debit card</option><option value="person" data-pay-in-person hidden>Pay in person — available near CCCS</option></select></label>
+                <div class="payment-fields" data-card-fields>
+                  <label>Card number<input inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"></label>
+                  <div class="payment-field-row"><label>Expiration<input inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY"></label><label>Security code<input inputmode="numeric" autocomplete="cc-csc" placeholder="CVC"></label></div>
+                </div>
+                <p class="pay-person-note" data-pay-person-note hidden>Pay in person is available only when your current location is near a CCCS site in South Philadelphia. No payment is submitted here.</p>
+              </div>
+            </details>
           </form>
           <p class="checkout-placeholder">Delivery calculation is a placeholder. When Strata delivery zones and pricing are configured, this step can use your location and delivery address to calculate an estimate.</p>
         </section>

@@ -156,6 +156,7 @@
     const locationStatus = document.querySelector("[data-location-status]");
     const paymentMethod = document.querySelector("[data-payment-method]");
     const cardFields = document.querySelector("[data-card-fields]");
+    const paymentSummary = document.querySelector("[data-payment-summary]");
     const payPersonOption = document.querySelector("[data-pay-in-person]");
     const payPersonNote = document.querySelector("[data-pay-person-note]");
     const cccsSites = [
@@ -175,6 +176,7 @@
       const person = paymentMethod?.value === "person";
       if (cardFields) cardFields.hidden = person;
       if (payPersonNote) payPersonNote.hidden = !person;
+      if (paymentSummary) paymentSummary.textContent = person ? "Pay in person" : "Credit / debit card";
     };
     paymentMethod?.addEventListener("change", setPaymentMethod);
     setPaymentMethod();
