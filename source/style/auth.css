@@ -1,0 +1,45 @@
+.account-modal[hidden] { display: none; }
+.account-modal { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 22px; }
+.account-backdrop { position: absolute; inset: 0; background: rgba(4, 9, 6, .68); backdrop-filter: blur(5px); }
+.account-dialog { position: relative; width: min(100%, 430px); max-height: min(720px, calc(100vh - 44px)); overflow: auto; padding: 32px; border: 1px solid #dfe8e1; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 28px 80px rgba(0, 0, 0, .3); }
+.account-close { position: absolute; top: 12px; right: 14px; display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #f0f4f1; color: #4b5a50; font-size: 23px; line-height: 1; cursor: pointer; }
+.account-close:hover { background: #e2ebe4; }
+.account-dialog-header { padding-right: 24px; }
+.account-kicker { margin: 0 0 9px; color: var(--green-hover); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.account-dialog h2 { margin: 0; color: #17221a; font-size: 30px; letter-spacing: -.045em; line-height: 1; }
+.account-subtitle { margin: 12px 0 23px; color: #718078; font-size: 13px; line-height: 1.45; }
+.auth-provider { display: flex; width: 100%; min-height: 43px; align-items: center; justify-content: center; gap: 10px; border: 1px solid #dce6df; border-radius: 6px; background: #fff; color: #1d2a21; font-size: 12px; font-weight: 750; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+.auth-provider:hover { border-color: #9bb8a2; background: #f7fbf8; transform: translateY(-1px); }
+.auth-provider--google { background: #fbfcfb; }
+.auth-provider-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
+.auth-provider--secondary { gap: 7px; font-size: 11px; }
+.provider-mark { display: grid; width: 19px; height: 19px; place-items: center; color: #4285f4; font-size: 15px; font-weight: 850; }
+.provider-mark--windows { color: #287de8; font-size: 21px; line-height: 1; }
+.provider-mark--apple { border-radius: 50%; background: #111; color: #fff; font-size: 11px; }
+.auth-divider { display: flex; align-items: center; gap: 10px; margin: 21px 0 17px; color: #8a968e; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #e5ebe6; content: ""; }
+.account-form { display: grid; gap: 13px; }
+.account-form label { display: grid; gap: 6px; color: #516057; font-size: 11px; font-weight: 750; }
+.account-form input { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #d6e1d9; border-radius: 5px; outline: 0; background: #fff; color: #19221c; font-size: 13px; }
+.account-form input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(10, 170, 79, .12); }
+.account-submit { min-height: 42px; margin-top: 3px; border: 0; border-radius: 5px; background: var(--green); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; transition: background .16s ease, transform .16s ease; }
+.account-submit:hover { background: var(--green-hover); transform: translateY(-1px); }
+.account-switch, .account-signout { display: block; width: 100%; padding: 12px 0 0; border: 0; background: transparent; color: var(--green-hover); font-size: 11px; font-weight: 750; cursor: pointer; }
+.account-signout { margin-top: 17px; padding: 11px; border: 1px solid #dce6df; border-radius: 5px; color: #5e6b63; }
+.account-status { min-height: 18px; margin: 17px 0 0; color: #4c6554; font-size: 11px; line-height: 1.4; }
+.account-status.is-error { color: #b33f35; }
+.account-optional { color: #98a39b; font-size: 10px; font-weight: 500; }
+.account-profile-summary { display: flex; align-items: center; gap: 12px; margin: 3px 0 22px; }
+.account-profile-summary strong, .account-profile-summary span { display: block; }
+.account-profile-summary strong { color: #1b271e; font-size: 14px; }
+.account-profile-summary span { margin-top: 3px; color: #7a877e; font-size: 11px; }
+.account-avatar { display: grid; width: 48px; height: 48px; place-items: center; overflow: hidden; border-radius: 50%; background: #dcebe0; color: #267142; font-size: 15px; font-weight: 800; }
+.account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.account-icon.is-signed-in { overflow: hidden; padding: 0; }
+.account-icon.is-signed-in img { width: 100%; height: 100%; object-fit: cover; }
+body.account-modal-open { overflow: hidden; }
+@media (max-width: 560px) {
+  .account-modal { padding: 12px; }
+  .account-dialog { padding: 27px 22px 24px; }
+  .account-dialog h2 { font-size: 27px; }
+}
