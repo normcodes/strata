@@ -10,6 +10,8 @@
     }
   };
   const writeCart = (cart) => localStorage.setItem(storageKey, JSON.stringify(cart));
+  const formatPrice = (value) => Number.isFinite(Number(value)) ? `$${Number(value).toFixed(2)}` : "Price pending";
+  const cartTotal = () => cart.reduce((total, item) => total + (Number(item.price) || 0) * item.quantity, 0);
   const escapeText = (value) => String(value || "");
   let cart = readCart();
 
@@ -56,7 +58,10 @@
     plus.addEventListener("click", () => changeQuantity(item.id, 1));
     controls.append(minus, quantity, plus);
     body.append(name, description, controls);
-    line.append(image, body);
+    const price = document.createElement("strong");
+    price.className = "cart-line-price";
+    price.textContent = formatPrice(item.price);
+    line.append(image, body, price);
     return line;
   };
 
@@ -104,8 +109,11 @@
     const image = card.querySelector("img")?.src || "./assets/images/part-placeholder.svg";
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const existing = cart.find((item) => item.id === id);
-    if (existing) existing.quantity += 1;
-    else cart.push({ id, name, image, quantity: 1 });
+    if (existing) {
+      existing.quantity += 1;
+      if (!existing.price) existing.price = Number(card.dataset.price) || null;
+    }
+    else cart.push({ id, name, image, price: Number(card.dataset.price) || null, quantity: 1 });
     writeCart(cart);
     updateCount();
     button.classList.add("is-added");
@@ -134,18 +142,42 @@
           name.textContent = item.name;
           const quantity = document.createElement("span");
           quantity.textContent = `Quantity ${item.quantity}`;
-          const pending = document.createElement("b");
-          pending.textContent = "Price pending";
-          row.append(image, name, quantity, pending);
+          const price = document.createElement("b");
+          price.textContent = formatPrice(item.price);
+          row.append(image, name, quantity, price);
           checkoutItems.append(row);
         });
       }
-      if (checkoutTotal) checkoutTotal.textContent = "Total pending";
+      if (checkoutTotal) checkoutTotal.textContent = cart.length ? formatPrice(cartTotal()) : "Total pending";
     };
     renderCheckout();
 
     const locationButton = document.querySelector("[data-use-location]");
     const locationStatus = document.querySelector("[data-location-status]");
+    const paymentMethod = document.querySelector("[data-payment-method]");
+    const cardFields = document.querySelector("[data-card-fields]");
+    const payPersonOption = document.querySelector("[data-pay-in-person]");
+    const payPersonNote = document.querySelector("[data-pay-person-note]");
+    const cccsSites = [
+      { latitude: 39.9389397, longitude: -75.1581474 },
+      { latitude: 39.934454, longitude: -75.1654137 }
+    ];
+    const milesBetween = (latitudeA, longitudeA, latitudeB, longitudeB) => {
+      const radians = (value) => value * Math.PI / 180;
+      const earthRadiusMiles = 3958.8;
+      const deltaLatitude = radians(latitudeB - latitudeA);
+      const deltaLongitude = radians(longitudeB - longitudeA);
+      const a = Math.sin(deltaLatitude / 2) ** 2 + Math.cos(radians(latitudeA)) * Math.cos(radians(latitudeB)) * Math.sin(deltaLongitude / 2) ** 2;
+      return earthRadiusMiles * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+    const isPhiladelphia = (latitude, longitude) => latitude >= 39.87 && latitude <= 40.15 && longitude >= -75.30 && longitude <= -74.95;
+    const setPaymentMethod = () => {
+      const person = paymentMethod?.value === "person";
+      if (cardFields) cardFields.hidden = person;
+      if (payPersonNote) payPersonNote.hidden = !person;
+    };
+    paymentMethod?.addEventListener("change", setPaymentMethod);
+    setPaymentMethod();
     locationButton?.addEventListener("click", () => {
       if (!navigator.geolocation) {
         locationStatus.textContent = "Location is not available in this browser.";
@@ -156,7 +188,15 @@
       navigator.geolocation.getCurrentPosition((position) => {
         const { latitude, longitude } = position.coords;
         localStorage.setItem(locationKey, JSON.stringify({ latitude, longitude }));
-        locationStatus.textContent = `Location detected (${latitude.toFixed(3)}, ${longitude.toFixed(3)}). Delivery estimate placeholder ready.`;
+        const nearCCCS = isPhiladelphia(latitude, longitude) && cccsSites.some((site) => milesBetween(latitude, longitude, site.latitude, site.longitude) <= 1);
+        if (payPersonOption) payPersonOption.hidden = !nearCCCS;
+        if (!nearCCCS && paymentMethod?.value === "person") {
+          paymentMethod.value = "card";
+          setPaymentMethod();
+        }
+        locationStatus.textContent = nearCCCS
+          ? "Location detected near CCCS. Pay in person is now available."
+          : "Location detected. Pay in person is only available near CCCS in Philadelphia.";
         locationButton.disabled = false;
       }, () => {
         locationStatus.textContent = "Location was not shared. Enter a delivery address instead.";

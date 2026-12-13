@@ -1,20 +1,100 @@
 {
   "items": [
-    { "image": "part-placeholder.svg", "text": "Articulated Space Dragon", "description": "A poseable display creature with smooth print-in-place joints." },
-    { "image": "part-placeholder.svg", "text": "Flexi Robot Toy", "description": "A compact articulated robot made for desks, shelves, and curious hands." },
-    { "image": "part-placeholder.svg", "text": "Modular Gear Set", "description": "Interlocking printed gears for kinetic builds and mechanical experiments." },
-    { "image": "part-placeholder.svg", "text": "Miniature Terrain Pack", "description": "Layered terrain pieces for tabletop scenes, dioramas, and displays." },
-    { "image": "part-placeholder.svg", "text": "Cable Guide Clip", "description": "A clean snap-fit part that keeps charging and studio cables in place." },
-    { "image": "part-placeholder.svg", "text": "Desk Dock Stand", "description": "A compact angled stand for a phone, remote, or small controller." },
-    { "image": "part-placeholder.svg", "text": "Stackable Parts Tray", "description": "Small modular trays for screws, components, and workshop essentials." },
-    { "image": "part-placeholder.svg", "text": "Precision Knob Set", "description": "Tactile replacement knobs for custom builds and maker projects." },
-    { "image": "part-placeholder.svg", "text": "Print-in-Place Fidget", "description": "A satisfying articulated desk object with no assembly required." },
-    { "image": "part-placeholder.svg", "text": "Mechanical Beetle", "description": "A small articulated insect model with expressive moving legs." },
-    { "image": "part-placeholder.svg", "text": "Wall Mount Bracket", "description": "A lightweight functional bracket for tools, remotes, and small gear." },
-    { "image": "part-placeholder.svg", "text": "Cable Winder", "description": "A pocket-sized organizer for keeping loose cords neatly wound." },
-    { "image": "part-placeholder.svg", "text": "Hex Storage Box", "description": "A compact latching container for bits, hardware, and tiny parts." },
-    { "image": "part-placeholder.svg", "text": "Miniature Vehicle Kit", "description": "A detailed small-scale vehicle shell for display or customization." },
-    { "image": "part-placeholder.svg", "text": "Voronoi Planter", "description": "A lightweight sculptural planter with an open geometric shell." },
-    { "image": "part-placeholder.svg", "text": "Build-It Connector Pack", "description": "A set of printed connectors for quick prototypes and custom frames." }
+    {
+      "image": "part-placeholder.svg",
+      "text": "Articulated Space Dragon",
+      "description": "A poseable display creature with smooth print-in-place joints.",
+      "price": 24.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Flexi Robot Toy",
+      "description": "A compact articulated robot made for desks, shelves, and curious hands.",
+      "price": 18.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Modular Gear Set",
+      "description": "Interlocking printed gears for kinetic builds and mechanical experiments.",
+      "price": 16.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Miniature Terrain Pack",
+      "description": "Layered terrain pieces for tabletop scenes, dioramas, and displays.",
+      "price": 29.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Cable Guide Clip",
+      "description": "A clean snap-fit part that keeps charging and studio cables in place.",
+      "price": 8.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Desk Dock Stand",
+      "description": "A compact angled stand for a phone, remote, or small controller.",
+      "price": 14.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Stackable Parts Tray",
+      "description": "Small modular trays for screws, components, and workshop essentials.",
+      "price": 21.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Precision Knob Set",
+      "description": "Tactile replacement knobs for custom builds and maker projects.",
+      "price": 12.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Print-in-Place Fidget",
+      "description": "A satisfying articulated desk object with no assembly required.",
+      "price": 13.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Mechanical Beetle",
+      "description": "A small articulated insect model with expressive moving legs.",
+      "price": 22.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Wall Mount Bracket",
+      "description": "A lightweight functional bracket for tools, remotes, and small gear.",
+      "price": 11.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Cable Winder",
+      "description": "A pocket-sized organizer for keeping loose cords neatly wound.",
+      "price": 9.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Hex Storage Box",
+      "description": "A compact latching container for bits, hardware, and tiny parts.",
+      "price": 17.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Miniature Vehicle Kit",
+      "description": "A detailed small-scale vehicle shell for display or customization.",
+      "price": 26.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Voronoi Planter",
+      "description": "A lightweight sculptural planter with an open geometric shell.",
+      "price": 31.99
+    },
+    {
+      "image": "part-placeholder.svg",
+      "text": "Build-It Connector Pack",
+      "description": "A set of printed connectors for quick prototypes and custom frames.",
+      "price": 19.99
+    }
   ]
 }

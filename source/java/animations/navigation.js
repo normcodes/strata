@@ -93,6 +93,7 @@
         itemsGrid.replaceChildren(...items.map((item) => {
           const card = document.createElement("article");
           card.className = "item-card";
+          card.dataset.price = String(item.price ?? "");
           const itemImages = Array.isArray(item.images) && item.images.length ? item.images : [item.image];
           const hasGallery = itemImages.length > 1;
           card.innerHTML = `<div class="item-image${hasGallery ? " item-image--carousel" : ""}"><div class="item-image-track"></div>${hasGallery ? '<button class="item-arrow item-arrow--prev" type="button" aria-label="Previous item image">←</button><button class="item-arrow item-arrow--next" type="button" aria-label="Next item image">→</button><div class="item-image-dots" role="tablist" aria-label="Item images"></div>' : ""}</div><div class="item-details"><h3></h3><p></p><div class="filament-picker"><span class="filament-picker-label">Choose a color</span><div class="filament-choices" role="radiogroup" aria-label="Available colors"></div></div><div class="item-buy"><button class="cart-button" type="button">Add to cart</button></div></div>`;
