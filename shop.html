@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Shop Strata professional 3D printers, print systems, accessories, and materials.">
-  <title>Shop — Strata 3D Printing</title>
-  <link rel="stylesheet" href="./source/style/site.css?v=shop-page-1">
-  <script src="./source/java/animations/navigation.js?v=shop-page-1" defer></script>
+  <meta name="description" content="Shop Strata printed parts, desk toys, and functional 3D-printed objects.">
+  <title>Shop printed parts and toys — Strata</title>
+  <link rel="stylesheet" href="./source/style/site.css?v=printed-items-1">
+  <script src="./source/java/animations/navigation.js?v=printed-items-2" defer></script>
 </head>
 <body class="shop-page">
   <a class="skip-link" href="#primary-navigation">Skip to navigation</a>
@@ -18,14 +18,12 @@
           <li class="nav-item"><a class="nav-link" href="./">Home</a></li>
           <li class="nav-item nav-item--dropdown">
             <a class="nav-trigger" href="./shop.html" aria-haspopup="true" aria-controls="menu-shop">Shop <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></a>
-            <div class="dropdown" id="menu-shop" aria-label="Shop menu">
-              <div class="dropdown-inner"><p class="dropdown-kicker">Shop Strata</p><div class="shop-grid" aria-label="Shop categories">
-                <a class="shop-option" href="#printers"><span class="shop-icon"><img src="./assets/images/product-placeholder.svg" alt=""></span><span><strong>3D printers</strong><small>Explore the range</small></span></a>
-                <a class="shop-option" href="#systems"><span class="shop-icon"><img src="./assets/images/product-placeholder.svg" alt=""></span><span><strong>Print systems</strong><small>Ready to make more</small></span></a>
-                <a class="shop-option" href="#accessories"><span class="shop-icon"><img src="./assets/images/product-placeholder.svg" alt=""></span><span><strong>Accessories</strong><small>Complete your setup</small></span></a>
-                <a class="shop-option" href="#materials"><span class="shop-icon"><img src="./assets/images/product-placeholder.svg" alt=""></span><span><strong>Materials</strong><small>Built for every project</small></span></a>
-              </div></div>
-            </div>
+            <div class="dropdown" id="menu-shop" aria-label="Shop menu"><div class="dropdown-inner"><p class="dropdown-kicker">Shop Strata</p><div class="shop-grid">
+              <a class="shop-option" href="#parts"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Printed parts</strong><small>Functional pieces</small></span></a>
+              <a class="shop-option" href="#toys"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Desk toys</strong><small>Made to move</small></span></a>
+              <a class="shop-option" href="#accessories"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Accessories</strong><small>Useful every day</small></span></a>
+              <a class="shop-option" href="#all-items"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Browse all</strong><small>See every item</small></span></a>
+            </div></div></div>
           </li>
           <li class="nav-item"><a class="nav-link" href="./#explore">Explore</a></li>
           <li class="nav-item"><a class="nav-link" href="./#support">Support</a></li>
@@ -35,20 +33,11 @@
     </div>
   </header>
 
-  <main class="shop-main">
-    <section class="shop-intro"><p class="hero-eyebrow">The Strata store</p><h1>Tools for serious making.</h1><p>Professional 3D printers, production-ready systems, and the essentials that keep your work moving.</p></section>
-    <section class="product-section" id="printers"><div class="section-heading"><p class="dropdown-kicker">3D printers</p><h2>Choose your machine.</h2></div><div class="product-grid">
-      <article class="product-card"><div class="product-image"><img src="./assets/images/hero-1.jpg" alt="Strata Core S1 desktop 3D printer"></div><div class="product-info"><p class="product-type">Desktop printer</p><h3>Strata Core S1</h3><p>Fast, enclosed printing for dependable prototypes and finished parts.</p><div class="product-buy"><strong>$1,499</strong><a class="buy-button" href="#buy-core-s1">Buy now</a></div></div></article>
-      <article class="product-card"><div class="product-image"><img src="./assets/images/hero-3.jpg" alt="Strata Pro X2 professional 3D printer system"></div><div class="product-info"><p class="product-type">Professional printer</p><h3>Strata Pro X2</h3><p>A larger build volume and repeatable control for demanding workflows.</p><div class="product-buy"><strong>$2,899</strong><a class="buy-button" href="#buy-pro-x2">Buy now</a></div></div></article>
-    </div></section>
-    <section class="product-section" id="systems"><div class="section-heading"><p class="dropdown-kicker">Print systems</p><h2>Build a complete setup.</h2></div><div class="product-grid">
-      <article class="product-card"><div class="product-image"><img src="./assets/images/hero-5.jpg" alt="Strata production print cell with finished components"></div><div class="product-info"><p class="product-type">Production system</p><h3>Strata Print Cell</h3><p>A ready-to-run workstation for teams moving from prototype to production.</p><div class="product-buy"><strong>$5,400</strong><a class="buy-button" href="#buy-print-cell">Buy now</a></div></div></article>
-      <article class="product-card"><div class="product-image product-image--placeholder"><img src="./assets/images/product-placeholder.svg" alt="Strata build station placeholder"></div><div class="product-info"><p class="product-type">Workspace bundle</p><h3>Strata Build Station</h3><p>Printer, work surface, and essential tools in one focused package.</p><div class="product-buy"><strong>$3,250</strong><a class="buy-button" href="#buy-build-station">Buy now</a></div></div></article>
-    </div></section>
-    <section class="product-section" id="accessories"><div class="section-heading"><p class="dropdown-kicker">Accessories &amp; materials</p><h2>Finish the setup.</h2></div><div class="product-grid product-grid--compact">
-      <article class="product-card product-card--compact"><div class="product-image product-image--placeholder"><img src="./assets/images/product-placeholder.svg" alt="Strata precision nozzle kit placeholder"></div><div class="product-info"><p class="product-type">Accessory</p><h3>Precision Nozzle Kit</h3><p>Swap-ready nozzles for detail, speed, and everyday reliability.</p><div class="product-buy"><strong>$89</strong><a class="buy-button" href="#buy-nozzle-kit">Buy now</a></div></div></article>
-      <article class="product-card product-card--compact" id="materials"><div class="product-image product-image--placeholder"><img src="./assets/images/product-placeholder.svg" alt="Strata engineering material placeholder"></div><div class="product-info"><p class="product-type">Engineering material</p><h3>Strata Material Pack</h3><p>Production-minded materials for functional parts and repeatable results.</p><div class="product-buy"><strong>$119</strong><a class="buy-button" href="#buy-material-pack">Buy now</a></div></div></article>
-    </div></section>
+  <main class="shop-main" id="all-items">
+    <section class="shop-intro"><p class="hero-eyebrow">The Strata store</p><h1>Printed objects with a purpose.</h1><p>Small-batch parts, desk toys, and useful pieces made for people who like good ideas in physical form.</p></section>
+    <section class="catalog-section" id="parts"><div class="catalog-heading"><div><p class="dropdown-kicker">Printed parts &amp; toys</p><h2>Pick something made.</h2></div><span class="catalog-count">16 items</span></div><div class="items-grid" data-items-grid data-items-settings="./config/items.json?v=items-1" aria-live="polite"></div></section>
+    <section class="catalog-anchor" id="toys" aria-hidden="true"></section>
+    <section class="catalog-anchor" id="accessories" aria-hidden="true"></section>
   </main>
 </body>
 </html>

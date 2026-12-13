@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Printed part placeholder">
+  <rect width="240" height="240" rx="28" fill="#eaf0eb"/>
+  <path d="M60 137 120 102l60 35-60 35-60-35Z" fill="#b7c6bb" stroke="#64736a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M60 137v45l60 35v-45l-60-35ZM180 137v45l-60 35v-45l60-35Z" fill="#91a699" stroke="#64736a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m83 124 60-35 33 19-60 35-33-19Z" fill="#f9fcf9" stroke="#64736a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m113 107 19-11 16 9-19 11-16-9Z" fill="#0aaa4f"/>
+</svg>

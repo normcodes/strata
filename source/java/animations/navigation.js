@@ -79,6 +79,31 @@
     }
   });
 
+  const itemsGrid = document.querySelector("[data-items-grid]");
+  if (itemsGrid) {
+    fetch(itemsGrid.dataset.itemsSettings)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Unable to load ${itemsGrid.dataset.itemsSettings}`);
+        return response.json();
+      })
+      .then((settings) => {
+        const items = Array.isArray(settings.items) ? settings.items : [];
+        itemsGrid.replaceChildren(...items.map((item) => {
+          const card = document.createElement("article");
+          card.className = "item-card";
+          card.innerHTML = `<div class="item-image"><img alt=""></div><div class="item-details"><h3></h3><p></p><div class="item-buy"><a class="buy-button" href="#buy-now">Buy now</a></div></div>`;
+          const image = card.querySelector("img");
+          image.src = `./assets/images/${encodeURIComponent(item.image)}`;
+          image.alt = item.text || "Printed item";
+          image.title = item.text || "Printed item";
+          card.querySelector("h3").textContent = item.text || "Printed item";
+          card.querySelector("p").textContent = item.description || "Made to order by Strata.";
+          return card;
+        }));
+      })
+      .catch((error) => console.error("Strata item catalog:", error));
+  }
+
   const carousel = document.querySelector(".hero-carousel");
   if (!carousel) return;
 
