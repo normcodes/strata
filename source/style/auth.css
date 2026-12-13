@@ -11,11 +11,7 @@
 .auth-provider { display: flex; width: 100%; min-height: 43px; align-items: center; justify-content: center; gap: 10px; border: 1px solid #dce6df; border-radius: 6px; background: #fff; color: #1d2a21; font-size: 12px; font-weight: 750; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
 .auth-provider:hover { border-color: #9bb8a2; background: #f7fbf8; transform: translateY(-1px); }
 .auth-provider--google { background: #fbfcfb; }
-.auth-provider-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
-.auth-provider--secondary { gap: 7px; font-size: 11px; }
-.provider-mark { display: grid; width: 19px; height: 19px; place-items: center; color: #4285f4; font-size: 15px; font-weight: 850; }
-.provider-mark--windows { color: #287de8; font-size: 21px; line-height: 1; }
-.provider-mark--apple { border-radius: 50%; background: #111; color: #fff; font-size: 11px; }
+.google-mark { width: 19px; height: 19px; }
 .auth-divider { display: flex; align-items: center; gap: 10px; margin: 21px 0 17px; color: #8a968e; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #e5ebe6; content: ""; }
 .account-form { display: grid; gap: 13px; }

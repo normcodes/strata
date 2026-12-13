@@ -90,13 +90,6 @@
       .then(([settings, filamentSettings]) => {
         const items = Array.isArray(settings.items) ? settings.items : [];
         const filaments = Array.isArray(filamentSettings.filaments) ? filamentSettings.filaments : [];
-        let cartCount = 0;
-        const updateCartCount = () => {
-          document.querySelectorAll("[data-cart-count]").forEach((counter) => {
-            counter.textContent = String(cartCount);
-            counter.closest("[aria-label]")?.setAttribute("aria-label", `Cart, ${cartCount} items`);
-          });
-        };
         itemsGrid.replaceChildren(...items.map((item) => {
           const card = document.createElement("article");
           card.className = "item-card";
@@ -168,17 +161,6 @@
               choice.setAttribute("aria-checked", "true");
             });
             choices.append(choice);
-          });
-          card.querySelector(".cart-button").addEventListener("click", (event) => {
-            const button = event.currentTarget;
-            cartCount += 1;
-            updateCartCount();
-            button.classList.add("is-added");
-            button.textContent = "Added";
-            window.setTimeout(() => {
-              button.classList.remove("is-added");
-              button.textContent = "Add to cart";
-            }, 1400);
           });
           return card;
         }));

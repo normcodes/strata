@@ -28,11 +28,7 @@
         <p class="account-subtitle">Save your details and keep your account ready for future orders.</p>
       </div>
       <div class="account-view account-view--signed-out">
-        <button class="auth-provider auth-provider--google" type="button" data-provider="google"><span class="provider-mark">G</span><span>Continue with Google</span></button>
-        <div class="auth-provider-row">
-          <button class="auth-provider auth-provider--secondary" type="button" data-provider="microsoft"><span class="provider-mark provider-mark--windows">▦</span><span>Microsoft</span></button>
-          <button class="auth-provider auth-provider--secondary" type="button" data-provider="apple"><span class="provider-mark provider-mark--apple">●</span><span>Apple</span></button>
-        </div>
+        <button class="auth-provider auth-provider--google" type="button" data-provider="google"><img class="google-mark" src="./assets/images/google-g.svg" alt=""><span>Continue with Google</span></button>
         <div class="auth-divider"><span>or use email</span></div>
         <form class="account-form" data-email-form>
           <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
@@ -78,6 +74,8 @@
       "auth/user-not-found": "No account was found. Submit again to create one.",
       "auth/email-already-in-use": "That email already has an account. Try signing in instead.",
       "auth/operation-not-allowed": "This sign-in provider is not enabled in Firebase yet.",
+      "auth/api-key-not-valid": "The Firebase Web API key is invalid. Copy the current key from Firebase Project settings → General → Your apps → Web app config.",
+      "auth/invalid-api-key": "The Firebase Web API key is invalid. Copy the current key from Firebase Project settings → General → Your apps → Web app config.",
       "auth/account-exists-with-different-credential": "An account already exists with another sign-in method. Use that method first."
     };
     return messages[error.code] || error.message || "Something went wrong. Please try again.";
@@ -177,11 +175,7 @@
 
   modal.querySelectorAll("[data-provider]").forEach((button) => button.addEventListener("click", async () => {
     const providerName = button.dataset.provider;
-    const providers = {
-      google: () => new firebase.auth.GoogleAuthProvider(),
-      microsoft: () => new firebase.auth.OAuthProvider("microsoft.com"),
-      apple: () => new firebase.auth.OAuthProvider("apple.com")
-    };
+    const providers = { google: () => new firebase.auth.GoogleAuthProvider() };
     setBusy(true);
     setStatus(`Opening ${providerName} sign-in…`);
     try {

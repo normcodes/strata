@@ -1,0 +1,169 @@
+(() => {
+  const storageKey = "strata-cart-v1";
+  const locationKey = "strata-delivery-location-v1";
+  const readCart = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      return [];
+    }
+  };
+  const writeCart = (cart) => localStorage.setItem(storageKey, JSON.stringify(cart));
+  const escapeText = (value) => String(value || "");
+  let cart = readCart();
+
+  const updateCount = () => {
+    const count = cart.reduce((total, item) => total + item.quantity, 0);
+    document.querySelectorAll("[data-cart-count]").forEach((counter) => {
+      counter.textContent = String(count);
+      counter.closest("[aria-label]")?.setAttribute("aria-label", `Cart, ${count} items`);
+    });
+  };
+
+  const modal = document.createElement("div");
+  modal.className = "cart-modal";
+  modal.hidden = true;
+  modal.innerHTML = `<div class="cart-backdrop" data-cart-close></div><aside class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-dialog-header"><div><p class="cart-kicker">Your selection</p><h2 id="cart-title">Shopping cart</h2></div><button class="cart-close" type="button" aria-label="Close cart" data-cart-close>×</button></div><div class="cart-lines" data-cart-lines></div><div class="cart-dialog-footer"><p class="cart-note">Prices and payment are not active yet.</p><a class="cart-checkout" href="./checkout.html">Continue to placeholder checkout</a></div></aside>`;
+  document.body.append(modal);
+  const lines = modal.querySelector("[data-cart-lines]");
+
+  const createLine = (item) => {
+    const line = document.createElement("article");
+    line.className = "cart-line";
+    const image = document.createElement("img");
+    image.src = item.image;
+    image.alt = "";
+    const body = document.createElement("div");
+    body.className = "cart-line-body";
+    const name = document.createElement("strong");
+    name.textContent = escapeText(item.name);
+    const description = document.createElement("span");
+    description.textContent = "Printed object · price pending";
+    const controls = document.createElement("div");
+    controls.className = "cart-line-controls";
+    const minus = document.createElement("button");
+    minus.type = "button";
+    minus.textContent = "−";
+    minus.setAttribute("aria-label", `Remove one ${item.name}`);
+    minus.addEventListener("click", () => changeQuantity(item.id, -1));
+    const quantity = document.createElement("span");
+    quantity.textContent = String(item.quantity);
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.textContent = "+";
+    plus.setAttribute("aria-label", `Add one ${item.name}`);
+    plus.addEventListener("click", () => changeQuantity(item.id, 1));
+    controls.append(minus, quantity, plus);
+    body.append(name, description, controls);
+    line.append(image, body);
+    return line;
+  };
+
+  const renderCart = () => {
+    lines.replaceChildren();
+    if (!cart.length) {
+      const empty = document.createElement("p");
+      empty.className = "cart-empty";
+      empty.textContent = "Your cart is empty. Add a printed object from the Shop to see it here.";
+      lines.append(empty);
+    } else {
+      cart.forEach((item) => lines.append(createLine(item)));
+    }
+    updateCount();
+  };
+
+  const changeQuantity = (id, amount) => {
+    const item = cart.find((entry) => entry.id === id);
+    if (!item) return;
+    item.quantity += amount;
+    cart = cart.filter((entry) => entry.quantity > 0);
+    writeCart(cart);
+    renderCart();
+  };
+
+  const openCart = () => {
+    renderCart();
+    modal.hidden = false;
+    document.body.classList.add("cart-modal-open");
+  };
+  const closeCart = () => {
+    modal.hidden = true;
+    document.body.classList.remove("cart-modal-open");
+  };
+  modal.querySelectorAll("[data-cart-close]").forEach((element) => element.addEventListener("click", closeCart));
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !modal.hidden) closeCart(); });
+  document.querySelectorAll(".cart-link").forEach((link) => link.addEventListener("click", (event) => { event.preventDefault(); openCart(); }));
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".cart-button");
+    if (!button) return;
+    const card = button.closest(".item-card");
+    if (!card) return;
+    const name = card.querySelector("h3")?.textContent || "Printed item";
+    const image = card.querySelector("img")?.src || "./assets/images/part-placeholder.svg";
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const existing = cart.find((item) => item.id === id);
+    if (existing) existing.quantity += 1;
+    else cart.push({ id, name, image, quantity: 1 });
+    writeCart(cart);
+    updateCount();
+    button.classList.add("is-added");
+    button.textContent = "Added";
+    window.setTimeout(() => { button.classList.remove("is-added"); button.textContent = "Add to cart"; }, 1400);
+  });
+
+  const checkoutItems = document.querySelector("[data-checkout-items]");
+  if (checkoutItems) {
+    const checkoutTotal = document.querySelector("[data-checkout-total]");
+    const renderCheckout = () => {
+      checkoutItems.replaceChildren();
+      if (!cart.length) {
+        const empty = document.createElement("p");
+        empty.className = "checkout-empty";
+        empty.textContent = "Your cart is empty. Return to the Shop to add a printed object.";
+        checkoutItems.append(empty);
+      } else {
+        cart.forEach((item) => {
+          const row = document.createElement("article");
+          row.className = "checkout-line";
+          const image = document.createElement("img");
+          image.src = item.image;
+          image.alt = "";
+          const name = document.createElement("strong");
+          name.textContent = item.name;
+          const quantity = document.createElement("span");
+          quantity.textContent = `Quantity ${item.quantity}`;
+          const pending = document.createElement("b");
+          pending.textContent = "Price pending";
+          row.append(image, name, quantity, pending);
+          checkoutItems.append(row);
+        });
+      }
+      if (checkoutTotal) checkoutTotal.textContent = "Total pending";
+    };
+    renderCheckout();
+
+    const locationButton = document.querySelector("[data-use-location]");
+    const locationStatus = document.querySelector("[data-location-status]");
+    locationButton?.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        locationStatus.textContent = "Location is not available in this browser.";
+        return;
+      }
+      locationButton.disabled = true;
+      locationStatus.textContent = "Requesting your location…";
+      navigator.geolocation.getCurrentPosition((position) => {
+        const { latitude, longitude } = position.coords;
+        localStorage.setItem(locationKey, JSON.stringify({ latitude, longitude }));
+        locationStatus.textContent = `Location detected (${latitude.toFixed(3)}, ${longitude.toFixed(3)}). Delivery estimate placeholder ready.`;
+        locationButton.disabled = false;
+      }, () => {
+        locationStatus.textContent = "Location was not shared. Enter a delivery address instead.";
+        locationButton.disabled = false;
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    });
+  }
+
+  updateCount();
+})();

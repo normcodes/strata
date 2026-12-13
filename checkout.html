@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Strata checkout placeholder for reviewing printed objects and delivery details.">
+  <title>Checkout preview — Strata</title>
+  <link rel="stylesheet" href="./source/style/site.css?v=printed-items-1">
+  <link rel="stylesheet" href="./source/style/auth.css?v=firebase-auth-1">
+  <link rel="stylesheet" href="./source/style/cart.css?v=cart-placeholder-1">
+  <script src="./source/java/animations/navigation.js?v=printed-items-2" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js" defer></script>
+  <script src="./source/java/auth/firebase-auth.js?v=firebase-auth-1" defer></script>
+  <script src="./source/java/cart/cart.js?v=cart-placeholder-1" defer></script>
+</head>
+<body class="checkout-page">
+  <a class="skip-link" href="#checkout-main">Skip to checkout</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Strata home"><span class="brand-mark"><img src="./assets/images/strata-logo.png" alt=""></span><span class="brand-wordmark">STRATA</span></a>
+      <div class="header-actions"><a class="cart-link" href="#cart" aria-label="Cart, 0 items" title="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16l-1.2 11H5.2L4 8.5Z"/><path d="M8 9V6.8a4 4 0 0 1 8 0V9"/></svg><b data-cart-count>0</b></a><a class="account-icon" href="#account" aria-label="Account" title="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.8-3.4 3.1-5.2 6.5-5.2s5.7 1.8 6.5 5.2"/></svg></a></div>
+    </div>
+  </header>
+  <main class="checkout-main" id="checkout-main">
+    <div class="checkout-shell">
+      <header class="checkout-header"><p class="hero-eyebrow">Preview only</p><h1>Review your printed objects.</h1><p>This checkout page is a placeholder. No payment, order submission, or purchase will happen here yet.</p></header>
+      <div class="checkout-grid">
+        <section class="checkout-card"><h2>Items</h2><div data-checkout-items></div><div class="checkout-total"><span>Order total</span><span data-checkout-total>Total pending</span></div></section>
+        <section class="checkout-card">
+          <h2>Delivery details</h2>
+          <form class="checkout-form" onsubmit="return false;">
+            <label>Billing address<textarea name="billingAddress" placeholder="Billing address"></textarea></label>
+            <h3 class="checkout-address-title">Delivery address</h3>
+            <label>Delivery address<textarea name="deliveryAddress" placeholder="Where should the printed objects go?"></textarea></label>
+            <button class="location-button" type="button" data-use-location>Use my current location</button>
+            <p class="location-status" data-location-status>Location is optional. You can enter an address instead.</p>
+          </form>
+          <p class="checkout-placeholder">Delivery calculation is a placeholder. When Strata delivery zones and pricing are configured, this step can use your location and delivery address to calculate an estimate.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
