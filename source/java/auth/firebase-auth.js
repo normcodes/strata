@@ -67,12 +67,13 @@
   const adminModal = document.createElement("div");
   adminModal.className = "admin-modal";
   adminModal.hidden = true;
-  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close>×</button><p class="account-kicker">Strata admin</p><h2 id="admin-title">Store controls</h2><p class="admin-description">Pay in person is stored in Supabase and refreshed every five seconds. Account actions are status records; Firebase user deletion still needs a server function.</p><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in the checkout menu</small></span><input type="checkbox" data-pay-in-person-toggle></label><div class="admin-account-controls"><h3>Account status</h3><label>Email address<input type="email" data-admin-account-email placeholder="customer@example.com"></label><label>Firebase UID <span class="account-optional">optional for status prototype</span><input type="text" data-admin-account-uid placeholder="Leave blank to use the email"></label><label>Reason<textarea data-admin-account-reason placeholder="Why is this account being restricted?"></textarea></label><div class="admin-action-row"><button type="button" data-account-action="active">Reactivate</button><button type="button" data-account-action="banned">Ban</button><button type="button" data-account-action="terminated">Terminate</button></div></div><p class="admin-status" data-admin-status role="status"></p></section>`;
+  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close>×</button><p class="account-kicker">Strata admin</p><h2 id="admin-title">Store controls</h2><p class="admin-description">Pay in person is stored in Supabase and refreshed every five seconds. Ban is temporary; Terminate permanently deletes Strata access until an admin unterminates the account.</p><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in the checkout menu</small></span><input type="checkbox" data-pay-in-person-toggle></label><div class="admin-account-controls"><h3>Account status</h3><label>Email address<input type="email" data-admin-account-email placeholder="customer@example.com"></label><label>Firebase UID <span class="account-optional">optional for status prototype</span><input type="text" data-admin-account-uid placeholder="Leave blank to use the email"></label><label>Ban duration in days<input type="number" min="1" step="1" data-admin-ban-days value="7"></label><label>Reason<textarea data-admin-account-reason placeholder="Why is this account being restricted?"></textarea></label><div class="admin-action-row"><button type="button" data-account-action="active">Unban</button><button type="button" data-account-action="banned">Ban</button><button type="button" data-account-action="terminated">Terminate</button><button type="button" data-account-action="active" data-account-label="unterminate">Unterminate</button></div></div><p class="admin-status" data-admin-status role="status"></p></section>`;
   document.body.append(adminModal);
   const adminToggle = adminModal.querySelector("[data-pay-in-person-toggle]");
   const adminStatus = adminModal.querySelector("[data-admin-status]");
   const adminAccountEmail = adminModal.querySelector("[data-admin-account-email]");
   const adminAccountUid = adminModal.querySelector("[data-admin-account-uid]");
+  const adminBanDays = adminModal.querySelector("[data-admin-ban-days]");
   const adminAccountReason = adminModal.querySelector("[data-admin-account-reason]");
   const readPayInPersonSetting = () => localStorage.getItem(payInPersonKey) !== "false";
   const broadcastPayInPersonSetting = () => window.dispatchEvent(new CustomEvent("strata-pay-in-person-setting"));
@@ -108,8 +109,13 @@
     const uid = adminAccountUid.value.trim() || `email:${email}`;
     const reason = adminAccountReason.value.trim();
     const accountStatus = button.dataset.accountAction;
-    if (!email || !reason) {
-      adminStatus.textContent = "Enter an email address and a reason first.";
+    const banDays = Number(adminBanDays.value);
+    if (!email || (accountStatus !== "active" && !reason)) {
+      adminStatus.textContent = accountStatus === "active" ? "Enter the account email first." : "Enter an email address and a reason first.";
+      return;
+    }
+    if (accountStatus === "banned" && (!Number.isFinite(banDays) || banDays < 1)) {
+      adminStatus.textContent = "Enter a ban duration of at least one day.";
       return;
     }
     if (!supabaseClient) {
@@ -117,9 +123,10 @@
       return;
     }
     button.disabled = true;
-    const { error } = await supabaseClient.rpc("set_account_status", { p_firebase_uid: uid, p_email: email, p_status: accountStatus, p_reason: reason, p_admin_email: currentUser?.email || "" });
+    const banExpiresAt = accountStatus === "banned" ? new Date(Date.now() + banDays * 86400000).toISOString() : null;
+    const { error } = await supabaseClient.rpc("set_account_status", { p_firebase_uid: uid, p_email: email, p_status: accountStatus, p_reason: reason, p_admin_email: currentUser?.email || "", p_ban_expires_at: banExpiresAt });
     button.disabled = false;
-    adminStatus.textContent = error ? `Could not update account: ${error.message}` : `Account marked ${accountStatus}.`;
+    adminStatus.textContent = error ? `Could not update account: ${error.message}` : accountStatus === "banned" ? `Account banned until ${new Date(banExpiresAt).toLocaleString()}.` : button.dataset.accountLabel === "unterminate" ? "Account unterminated and active again." : accountStatus === "active" ? "Account unbanned and active again." : "Account permanently terminated.";
   }));
   window.setInterval(refreshPayInPersonSetting, 5000);
   refreshPayInPersonSetting();
@@ -293,9 +300,10 @@
     if (!user || !supabaseClient) return true;
     const email = (user.email || "").trim().toLowerCase();
     if (!email) return true;
-    const { data, error } = await supabaseClient.from("account_status").select("status, reason").eq("email", email).limit(1).maybeSingle();
-    if (error || !data || data.status === "active") return true;
-    const label = data.status === "terminated" ? "terminated" : "banned";
+    const { data, error } = await supabaseClient.from("account_status").select("status, reason, ban_expires_at").eq("email", email).limit(1).maybeSingle();
+    const banExpired = data?.status === "banned" && data.ban_expires_at && new Date(data.ban_expires_at).getTime() <= Date.now();
+    if (error || !data || data.status === "active" || banExpired) return true;
+    const label = data.status === "terminated" ? "permanently terminated" : `temporarily banned until ${new Date(data.ban_expires_at).toLocaleString()}`;
     await auth.signOut();
     openModal();
     setStatus(`This account is ${label}. Reason: ${data.reason || "No reason was provided."}`, true);
