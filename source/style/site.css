@@ -172,7 +172,7 @@ body:has(.nav-item--dropdown:focus-within)::before { opacity: 1; }
 main { min-height: calc(100vh - 68px); background: #080b0a; }
 .hero-carousel { position: relative; min-height: calc(100vh - 68px); overflow: hidden; background: #080b0a; color: #fff; }
 .hero-track { position: absolute; inset: 0; }
-.hero-slide { position: absolute; inset: 0; overflow: hidden; opacity: 1; visibility: hidden; transform: translateX(100%); transition: transform .9s cubic-bezier(.22, .8, .32, 1), visibility 0s linear .9s; }
+.hero-slide { position: absolute; inset: 0; overflow: hidden; opacity: 1; visibility: hidden; transform: translateX(100%); will-change: transform; transition: transform .9s cubic-bezier(.22, .8, .32, 1), visibility 0s linear .9s; }
 .hero-slide.is-active { visibility: visible; transform: translateX(0); transition-delay: 0s; }
 .hero-slide.is-entering-right { visibility: visible; transform: translateX(100%); }
 .hero-slide.is-entering-left { visibility: visible; transform: translateX(-100%); }

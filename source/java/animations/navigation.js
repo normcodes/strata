@@ -196,7 +196,15 @@
     const entries = Array.isArray(settings.hero) ? [...settings.hero] : [];
     await Promise.all(entries.map((entry) => new Promise((resolve, reject) => {
       const image = new Image();
-      image.onload = resolve;
+      image.decoding = "async";
+      image.onload = async () => {
+        try {
+          if (image.decode) await image.decode();
+        } catch (error) {
+          // The image is already loaded; continue if a browser rejects decode().
+        }
+        resolve();
+      };
       image.onerror = reject;
       image.src = `./assets/images/${encodeURIComponent(entry.image)}`;
     })));
