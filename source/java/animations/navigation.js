@@ -179,20 +179,14 @@
     if (!response.ok) throw new Error(`Unable to load ${carousel.dataset.settings}`);
     const settings = await response.json();
     const entries = Array.isArray(settings.hero) ? [...settings.hero] : [];
+    if (!entries.length) return;
     carousel.classList.add("is-loading");
     await Promise.all(entries.map((entry) => new Promise((resolve, reject) => {
       const image = new Image();
       image.decoding = "async";
       image.loading = "eager";
       image.fetchPriority = "high";
-      image.onload = async () => {
-        try {
-          if (image.decode) await image.decode();
-        } catch (error) {
-          // The image is already loaded; continue if a browser rejects decode().
-        }
-        resolve();
-      };
+      image.onload = async () => { try { if (image.decode) await image.decode(); } catch (error) {} resolve(); };
       image.onerror = reject;
       image.src = `./assets/images/${encodeURIComponent(entry.image)}`;
     })));
@@ -200,40 +194,10 @@
       const randomIndex = Math.floor(Math.random() * (index + 1));
       [entries[index], entries[randomIndex]] = [entries[randomIndex], entries[index]];
     }
+
     const track = carousel.querySelector(".hero-track");
     const dotsContainer = carousel.querySelector(".hero-dots");
-    const slideReadyPromises = [];
-    entries.forEach((entry, index) => {
-      const slide = document.createElement("article");
-      slide.className = `hero-slide${index === 0 ? " is-active" : ""}`;
-      slide.dataset.slide = String(index);
-      slide.setAttribute("aria-hidden", String(index !== 0));
-      const heading = document.createElement(index === 0 ? "h1" : "h2");
-      heading.textContent = entry.header;
-      slide.innerHTML = `<img src="./assets/images/${encodeURIComponent(entry.image)}" alt=""><div class="hero-shade"></div><div class="hero-content"><p class="hero-eyebrow">The Strata system</p><div class="hero-heading"></div><p class="hero-description"></p><a class="hero-cta" href="#shop">Shop printed objects</a></div>`;
-      const image = slide.querySelector("img");
-      image.loading = "eager";
-      image.fetchPriority = index === 0 ? "high" : "auto";
-      image.alt = entry.alt || entry.header;
-      image.title = entry.alt || entry.header;
-      slide.classList.add("is-loading");
-      slideReadyPromises.push(new Promise((resolve) => {
-        const finish = async () => {
-          try {
-            if (image.decode) await image.decode();
-          } catch (error) {
-            // The image loaded; continue if a browser rejects decode().
-          }
-          resolve();
-        };
-        if (image.complete && image.naturalWidth > 0) finish();
-        else image.addEventListener("load", finish, { once: true });
-        image.addEventListener("error", resolve, { once: true });
-      }));
-      slide.querySelector(".hero-heading").replaceWith(heading);
-      slide.querySelector(".hero-description").textContent = entry.desc;
-      track.append(slide);
-
+    const dots = entries.map((entry, index) => {
       const dot = document.createElement("button");
       dot.className = `hero-dot${index === 0 ? " is-active" : ""}`;
       dot.type = "button";
@@ -243,98 +207,115 @@
       dot.dataset.slideTo = String(index);
       dot.innerHTML = "<span></span>";
       dotsContainer.append(dot);
+      return dot;
     });
 
-    await Promise.all(slideReadyPromises);
-    track.querySelectorAll(".hero-slide").forEach((slide) => slide.classList.remove("is-loading"));
-    carousel.classList.remove("is-loading");
-
-    const firstSlide = track.querySelector(".hero-slide");
-    const loopSlide = firstSlide.cloneNode(true);
-    loopSlide.classList.remove("is-active");
-    loopSlide.setAttribute("aria-hidden", "true");
-    track.append(loopSlide);
-
-    const slides = [...track.querySelectorAll(".hero-slide")];
-    const dots = [...dotsContainer.querySelectorAll(".hero-dot")];
-    const previousButton = carousel.querySelector(".hero-arrow--prev");
-    const nextButton = carousel.querySelector(".hero-arrow--next");
-    const slideCount = entries.length;
-    const slideDuration = 5000;
-    let activeSlide = 0;
-    let timer;
-    let transitionTimer;
-
-    const armTimer = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => showSlide(activeSlide + 1, 1), slideDuration);
+    const makeSlide = (entry, headingTag = "h2") => {
+      const slide = document.createElement("article");
+      slide.className = "hero-slide";
+      slide.dataset.image = entry.image;
+      slide.setAttribute("aria-hidden", "true");
+      slide.innerHTML = `<img src="./assets/images/${encodeURIComponent(entry.image)}" alt=""><div class="hero-shade"></div><div class="hero-content"><p class="hero-eyebrow">The Strata system</p><div class="hero-heading"></div><p class="hero-description"></p><a class="hero-cta" href="#shop">Shop printed objects</a></div>`;
+      const heading = document.createElement(headingTag);
+      heading.textContent = entry.header;
+      const image = slide.querySelector("img");
+      image.loading = "eager";
+      image.alt = entry.alt || entry.header;
+      image.title = entry.alt || entry.header;
+      slide.querySelector(".hero-heading").replaceWith(heading);
+      slide.querySelector(".hero-description").textContent = entry.desc;
+      return slide;
     };
 
+    let currentEntry = entries[0];
+    let remaining = entries.slice(1);
+    let history = [currentEntry];
+    let currentSlide = makeSlide(currentEntry, "h1");
+    currentSlide.classList.add("is-active");
+    currentSlide.setAttribute("aria-hidden", "false");
+    track.append(currentSlide);
+    carousel.classList.remove("is-loading");
+
     const restartDotProgress = (dot) => {
-      const progress = dot.querySelector("span");
+      const progress = dot?.querySelector("span");
       if (!progress) return;
       progress.style.animation = "none";
       void progress.offsetWidth;
       progress.style.animation = "";
     };
-
-    const showSlide = (nextIndex, direction = 1, initial = false) => {
-      const wrapsForward = direction > 0 && activeSlide === slideCount - 1 && nextIndex >= slideCount;
-      const target = wrapsForward ? slideCount : (nextIndex + slideCount) % slideCount;
-      if (target === activeSlide && !initial) return;
-      const current = slides[activeSlide];
-      const next = slides[target];
-      window.clearTimeout(transitionTimer);
-
-      if (initial) {
-        next.classList.add("is-active");
-      } else {
-        next.classList.add(direction > 0 ? "is-entering-right" : "is-entering-left");
-        next.offsetWidth;
-        current.classList.remove("is-active", "is-leaving-left", "is-leaving-right");
-        current.classList.add(direction > 0 ? "is-leaving-left" : "is-leaving-right");
-        next.classList.remove("is-entering-right", "is-entering-left");
-        next.classList.add("is-active");
-        transitionTimer = window.setTimeout(() => {
-          current.classList.remove("is-leaving-left", "is-leaving-right");
-          current.setAttribute("aria-hidden", "true");
-        }, 950);
-      }
-      activeSlide = target;
-      next.setAttribute("aria-hidden", "false");
+    const updateDots = () => {
+      const activeIndex = entries.indexOf(currentEntry);
       dots.forEach((dot, index) => {
-        const active = index === (wrapsForward ? 0 : activeSlide);
+        const active = index === activeIndex;
         dot.classList.toggle("is-active", active);
         dot.setAttribute("aria-selected", String(active));
         if (active) restartDotProgress(dot);
       });
-      armTimer();
-
-      if (wrapsForward) {
-        transitionTimer = window.setTimeout(() => {
-          next.classList.remove("is-active", "is-leaving-left", "is-leaving-right", "is-entering-right", "is-entering-left");
-          next.setAttribute("aria-hidden", "true");
-          firstSlide.style.transition = "none";
-          firstSlide.classList.add("is-active");
-          firstSlide.setAttribute("aria-hidden", "false");
-          void firstSlide.offsetWidth;
-          firstSlide.style.transition = "";
-          activeSlide = 0;
-        }, 950);
-      }
     };
-
-    previousButton?.addEventListener("click", () => showSlide(activeSlide - 1, -1));
-    nextButton?.addEventListener("click", () => showSlide(activeSlide + 1, 1));
-    dots.forEach((dot) => dot.addEventListener("click", () => {
-      const target = Number(dot.dataset.slideTo);
-      showSlide(target, target >= activeSlide ? 1 : -1);
-    }));
+    const shuffle = (values) => values.sort(() => Math.random() - 0.5);
+    const refillQueue = () => {
+      remaining = shuffle(entries.filter((entry) => entry !== currentEntry));
+    };
+    let transitionTimer;
+    let timer;
+    let transitioning = false;
+    const armTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => moveForward(), 5000);
+    };
+    const moveTo = (nextEntry, direction = 1) => {
+      if (transitioning || !nextEntry || nextEntry === currentEntry) return;
+      transitioning = true;
+      window.clearTimeout(transitionTimer);
+      window.clearTimeout(timer);
+      const nextSlide = makeSlide(nextEntry);
+      nextSlide.classList.add(direction > 0 ? "is-entering-right" : "is-entering-left");
+      track.append(nextSlide);
+      nextSlide.offsetWidth;
+      currentSlide.classList.remove("is-active");
+      currentSlide.classList.add(direction > 0 ? "is-leaving-left" : "is-leaving-right");
+      nextSlide.classList.remove("is-entering-right", "is-entering-left");
+      nextSlide.classList.add("is-active");
+      nextSlide.setAttribute("aria-hidden", "false");
+      currentSlide.setAttribute("aria-hidden", "true");
+      currentEntry = nextEntry;
+      currentSlide = nextSlide;
+      history.push(nextEntry);
+      updateDots();
+      transitionTimer = window.setTimeout(() => {
+        track.querySelectorAll(".hero-slide").forEach((slide) => { if (slide !== currentSlide) slide.remove(); });
+        transitioning = false;
+        armTimer();
+      }, 950);
+    };
+    const moveForward = () => {
+      if (transitioning) return;
+      if (!remaining.length) refillQueue();
+      const nextEntry = remaining.shift();
+      moveTo(nextEntry, 1);
+    };
+    const movePrevious = () => {
+      if (transitioning) return;
+      if (history.length < 2) return;
+      history.pop();
+      const previousEntry = history[history.length - 1];
+      remaining = [currentEntry, ...remaining.filter((entry) => entry !== currentEntry)];
+      moveTo(previousEntry, -1);
+    };
+    const showEntry = (index) => {
+      const target = entries[index];
+      if (!target || target === currentEntry) return;
+      remaining = remaining.filter((entry) => entry !== target);
+      moveTo(target, index >= entries.indexOf(currentEntry) ? 1 : -1);
+    };
+    carousel.querySelector(".hero-arrow--prev")?.addEventListener("click", movePrevious);
+    carousel.querySelector(".hero-arrow--next")?.addEventListener("click", moveForward);
+    dots.forEach((dot) => dot.addEventListener("click", () => showEntry(Number(dot.dataset.slideTo))));
     carousel.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowLeft") showSlide(activeSlide - 1, -1);
-      if (event.key === "ArrowRight") showSlide(activeSlide + 1, 1);
+      if (event.key === "ArrowLeft") movePrevious();
+      if (event.key === "ArrowRight") moveForward();
     });
-    showSlide(0, 1, true);
+    updateDots();
     armTimer();
   };
 
