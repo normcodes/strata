@@ -81,23 +81,57 @@
 
   const itemsGrid = document.querySelector("[data-items-grid]");
   if (itemsGrid) {
-    fetch(itemsGrid.dataset.itemsSettings)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Unable to load ${itemsGrid.dataset.itemsSettings}`);
-        return response.json();
-      })
-      .then((settings) => {
+    const loadJson = (path) => fetch(path).then((response) => {
+      if (!response.ok) throw new Error(`Unable to load ${path}`);
+      return response.json();
+    });
+    Promise.all([loadJson(itemsGrid.dataset.itemsSettings), loadJson("./config/filaments.json?v=filament-controls-1")])
+      .then(([settings, filamentSettings]) => {
         const items = Array.isArray(settings.items) ? settings.items : [];
+        const filaments = Array.isArray(filamentSettings.filaments) ? filamentSettings.filaments : [];
         itemsGrid.replaceChildren(...items.map((item) => {
           const card = document.createElement("article");
           card.className = "item-card";
-          card.innerHTML = `<div class="item-image"><img alt=""></div><div class="item-details"><h3></h3><p></p><div class="item-buy"><a class="buy-button" href="#buy-now">Buy now</a></div></div>`;
+          card.innerHTML = `<div class="item-image"><img alt=""></div><div class="item-details"><h3></h3><p></p><div class="filament-picker"><span class="filament-picker-label">Choose a color</span><div class="filament-choices" role="radiogroup" aria-label="Available colors"></div></div><div class="item-buy"><button class="cart-button" type="button">Add to cart</button></div></div>`;
           const image = card.querySelector("img");
           image.src = `./assets/images/${encodeURIComponent(item.image)}`;
           image.alt = item.text || "Printed item";
           image.title = item.text || "Printed item";
           card.querySelector("h3").textContent = item.text || "Printed item";
           card.querySelector("p").textContent = item.description || "Made to order by Strata.";
+          const choices = card.querySelector(".filament-choices");
+          const firstAvailable = filaments.findIndex((filament) => filament.status === "inStock");
+          filaments.forEach((filament, filamentIndex) => {
+            const choice = document.createElement("button");
+            const inStock = filament.status === "inStock";
+            const selected = inStock && filamentIndex === firstAvailable;
+            choice.className = `filament-choice${selected ? " is-selected" : ""}${inStock ? "" : " is-out-of-stock"}`;
+            choice.type = "button";
+            choice.setAttribute("role", "radio");
+            choice.setAttribute("aria-label", `${filament.color} — ${filament.status}`);
+            choice.setAttribute("aria-checked", String(selected));
+            choice.title = `${filament.color} — ${filament.status}`;
+            choice.style.setProperty("--filament-hex", filament.hex || "#87948b");
+            if (!inStock) choice.disabled = true;
+            choice.addEventListener("click", () => {
+              choices.querySelectorAll(".filament-choice").forEach((option) => {
+                option.classList.remove("is-selected");
+                option.setAttribute("aria-checked", "false");
+              });
+              choice.classList.add("is-selected");
+              choice.setAttribute("aria-checked", "true");
+            });
+            choices.append(choice);
+          });
+          card.querySelector(".cart-button").addEventListener("click", (event) => {
+            const button = event.currentTarget;
+            button.classList.add("is-added");
+            button.textContent = "Added";
+            window.setTimeout(() => {
+              button.classList.remove("is-added");
+              button.textContent = "Add to cart";
+            }, 1400);
+          });
           return card;
         }));
       })

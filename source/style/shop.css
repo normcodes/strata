@@ -1,0 +1,23 @@
+/* Shop-only controls: item options, filament colors, and cart actions. */
+.items-grid { align-items: start; }
+.item-details { min-width: 0; }
+.filament-picker { margin: 0 0 13px; }
+.filament-picker-label { display: block; margin: 0 0 7px; color: #718078; font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.filament-choices { display: flex; max-width: 100%; gap: 7px; overflow-x: auto; padding: 2px 1px 6px; scrollbar-color: #aab7ae transparent; scrollbar-width: thin; }
+.filament-choices::-webkit-scrollbar { height: 4px; }
+.filament-choices::-webkit-scrollbar-track { background: transparent; }
+.filament-choices::-webkit-scrollbar-thumb { border-radius: 99px; background: #aab7ae; }
+.filament-choice { position: relative; flex: 0 0 24px; width: 24px; height: 24px; padding: 0; overflow: hidden; border: 2px solid #fff; border-radius: 50%; background: var(--filament-hex); box-shadow: 0 0 0 1px rgba(25, 38, 29, .24); cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+.filament-choice:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--green); }
+.filament-choice.is-selected { box-shadow: 0 0 0 2px var(--green), 0 0 0 4px rgba(10, 170, 79, .18); }
+.filament-choice.is-out-of-stock { filter: grayscale(1); opacity: .48; cursor: not-allowed; }
+.filament-choice.is-out-of-stock:hover { transform: none; box-shadow: 0 0 0 1px rgba(25, 38, 29, .24); }
+.filament-choice.is-out-of-stock::after { position: absolute; top: 50%; left: 50%; width: 2px; height: 28px; border-radius: 2px; background: #4e5952; content: ""; transform: translate(-50%, -50%) rotate(45deg); }
+.item-buy { align-items: center; }
+.cart-button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; padding: 0 12px; border: 0; border-radius: 4px; background: var(--green); color: #fff; font-size: 11px; font-weight: 750; cursor: pointer; transition: background .18s ease, transform .18s ease; }
+.cart-button:hover { background: var(--green-hover); transform: translateY(-2px); }
+.cart-button.is-added { background: #26332b; }
+@media (max-width: 560px) {
+  .filament-choice { flex-basis: 22px; width: 22px; height: 22px; }
+  .cart-button { padding: 0 10px; font-size: 10px; }
+}
