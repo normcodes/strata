@@ -342,7 +342,6 @@ body.theme-dark .payment-tab.is-selected { border-color: var(--green); backgroun
 body.theme-dark .payment-panel { border-color: #405247; background: #111813; color: #b8c7bc; }
 body.theme-dark .payment-panel strong { color: #edf5ef; }
 body.theme-dark .transaction-receipt { border-color: #41614a; background: #1b3021; color: #b9e5c2; }
-body.theme-dark .checkout-section summary::after { border-color: #b9c9bd; }
 body.theme-dark .checkout-summary-number { background: #234b31; color: #baf1c8; }
 body.theme-dark .pay-person-note { background: #213127; color: #b7d4be; }
 body.theme-dark .account-portal-tab, body.theme-dark .account-settings-button { border-color: #405247; background: #111813; color: #b8c7bc; }
