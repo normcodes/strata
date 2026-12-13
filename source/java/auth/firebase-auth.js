@@ -157,6 +157,8 @@
       "auth/operation-not-allowed": "This sign-in provider is not enabled in Firebase yet.",
       "auth/api-key-not-valid": "The Firebase Web API key is invalid. Copy the current key from Firebase Project settings → General → Your apps → Web app config.",
       "auth/invalid-api-key": "The Firebase Web API key is invalid. Copy the current key from Firebase Project settings → General → Your apps → Web app config.",
+      "auth/unauthorized-domain": `This website domain is not authorized in Firebase. Add ${window.location.hostname} under Authentication → Settings → Authorized domains.`,
+      "auth/web-storage-unsupported": "This browser blocked the storage Firebase needs for sign-in. Try a normal browser window instead of a private window.",
       "auth/account-exists-with-different-credential": "An account already exists with another sign-in method. Use that method first."
     };
     return messages[error.code] || error.message || "Something went wrong. Please try again.";
@@ -257,15 +259,23 @@
     }
   });
 
+  auth.getRedirectResult().then((result) => {
+    if (result?.user) setStatus("Signed in.");
+  }).catch((error) => {
+    console.error("Strata Firebase redirect sign-in:", error);
+    openModal();
+    setStatus(friendlyError(error), true);
+  });
+
   modal.querySelectorAll("[data-provider]").forEach((button) => button.addEventListener("click", async () => {
     const providerName = button.dataset.provider;
     const providers = { google: () => new firebase.auth.GoogleAuthProvider() };
     setBusy(true);
     setStatus(`Opening ${providerName} sign-in…`);
     try {
-      await auth.signInWithPopup(providers[providerName]());
-      setStatus("Signed in.");
+      await auth.signInWithRedirect(providers[providerName]());
     } catch (error) {
+      console.error("Strata Firebase redirect sign-in:", error);
       setStatus(friendlyError(error), true);
     } finally {
       setBusy(false);
