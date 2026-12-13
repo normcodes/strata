@@ -27,8 +27,9 @@
   const modal = document.createElement("div");
   modal.className = "cart-modal";
   modal.hidden = true;
-  modal.innerHTML = `<div class="cart-backdrop" data-cart-close></div><aside class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-dialog-header"><div><p class="cart-kicker">Your selection</p><h2 id="cart-title">Shopping cart</h2></div><button class="cart-close" type="button" aria-label="Close cart" data-cart-close>×</button></div><div class="cart-lines" data-cart-lines></div><div class="cart-dialog-footer"><p class="cart-note">Prices and payment are not active yet.</p><a class="cart-checkout" href="./checkout.html">Continue to placeholder checkout</a></div></aside>`;
+  modal.innerHTML = `<div class="cart-backdrop" data-cart-close></div><aside class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-dialog-header"><div><p class="cart-kicker">Your selection</p><h2 id="cart-title">Shopping cart</h2></div><button class="cart-close" type="button" aria-label="Close cart" data-cart-close><i data-lucide="x" aria-hidden="true"></i></button></div><div class="cart-lines" data-cart-lines></div><div class="cart-dialog-footer"><p class="cart-note">Prices and payment are not active yet.</p><a class="cart-checkout" href="./checkout.html">Review checkout</a></div></aside>`;
   document.body.append(modal);
+  window.lucide?.createIcons();
   const lines = modal.querySelector("[data-cart-lines]");
 
   const createLine = (item) => {

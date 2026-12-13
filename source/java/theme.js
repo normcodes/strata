@@ -5,10 +5,11 @@
   const applyTheme = (theme) => {
     const dark = theme === "dark";
     document.body.classList.toggle("theme-dark", dark);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
     button.setAttribute("aria-pressed", String(dark));
     button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
     button.title = dark ? "Switch to light mode" : "Switch to dark mode";
-    button.innerHTML = dark ? "☼" : "☾";
+    button.dataset.theme = dark ? "dark" : "light";
   };
   let savedTheme = "light";
   try { savedTheme = localStorage.getItem(storageKey) || "light"; } catch (error) { /* use light mode */ }

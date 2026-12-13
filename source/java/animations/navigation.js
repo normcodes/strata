@@ -1,4 +1,5 @@
 (() => {
+  window.lucide?.createIcons();
   const navigation = document.querySelector("#primary-navigation");
   if (!navigation) return;
 
@@ -96,7 +97,7 @@
           card.dataset.price = String(item.price ?? "");
           const itemImages = Array.isArray(item.images) && item.images.length ? item.images : [item.image];
           const hasGallery = itemImages.length > 1;
-          card.innerHTML = `<div class="item-image${hasGallery ? " item-image--carousel" : ""}"><div class="item-image-track"></div>${hasGallery ? '<button class="item-arrow item-arrow--prev" type="button" aria-label="Previous item image">←</button><button class="item-arrow item-arrow--next" type="button" aria-label="Next item image">→</button><div class="item-image-dots" role="tablist" aria-label="Item images"></div>' : ""}</div><div class="item-details"><h3></h3><p></p><div class="filament-picker"><span class="filament-picker-label">Choose a color</span><div class="filament-choices" role="radiogroup" aria-label="Available colors"></div></div><div class="item-buy"><button class="cart-button" type="button">Add to cart</button></div></div>`;
+          card.innerHTML = `<div class="item-image${hasGallery ? " item-image--carousel" : ""}"><div class="item-image-track"></div>${hasGallery ? '<button class="item-arrow item-arrow--prev" type="button" aria-label="Previous item image"><i data-lucide="chevron-left" aria-hidden="true"></i></button><button class="item-arrow item-arrow--next" type="button" aria-label="Next item image"><i data-lucide="chevron-right" aria-hidden="true"></i></button><div class="item-image-dots" role="tablist" aria-label="Item images"></div>' : ""}</div><div class="item-details"><h3></h3><p></p><div class="filament-picker"><span class="filament-picker-label">Choose a color</span><div class="filament-choices" role="radiogroup" aria-label="Available colors"></div></div><div class="item-buy"><button class="cart-button" type="button">Add to cart</button></div></div>`;
           const imageTrack = card.querySelector(".item-image-track");
           itemImages.forEach((imageName, imageIndex) => {
             const image = document.createElement("img");
@@ -165,6 +166,7 @@
           });
           return card;
         }));
+        window.lucide?.createIcons();
       })
       .catch((error) => console.error("Strata item catalog:", error));
   }
@@ -181,6 +183,8 @@
     await Promise.all(entries.map((entry) => new Promise((resolve, reject) => {
       const image = new Image();
       image.decoding = "async";
+      image.loading = "eager";
+      image.fetchPriority = "high";
       image.onload = async () => {
         try {
           if (image.decode) await image.decode();
@@ -208,6 +212,8 @@
       heading.textContent = entry.header;
       slide.innerHTML = `<img src="./assets/images/${encodeURIComponent(entry.image)}" alt=""><div class="hero-shade"></div><div class="hero-content"><p class="hero-eyebrow">The Strata system</p><div class="hero-heading"></div><p class="hero-description"></p><a class="hero-cta" href="#shop">Shop printed objects</a></div>`;
       const image = slide.querySelector("img");
+      image.loading = "eager";
+      image.fetchPriority = index === 0 ? "high" : "auto";
       image.alt = entry.alt || entry.header;
       image.title = entry.alt || entry.header;
       slide.classList.add("is-loading");

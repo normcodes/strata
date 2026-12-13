@@ -26,7 +26,7 @@
   modal.innerHTML = `
     <div class="account-backdrop" data-account-close></div>
     <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="account-title">
-      <button class="account-close" type="button" aria-label="Close account dialog" data-account-close>×</button>
+      <button class="account-close" type="button" aria-label="Close account dialog" data-account-close><i data-lucide="x" aria-hidden="true"></i></button>
       <div class="account-dialog-header">
         <p class="account-kicker">Your Strata account</p>
         <h2 id="account-title">Sign in to Strata</h2>
@@ -61,14 +61,16 @@
   adminIcon.hidden = true;
   adminIcon.setAttribute("aria-label", "Open Strata admin controls");
   adminIcon.title = "Admin controls";
-  adminIcon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.8 6v5.4c0 4.5 2.9 7.7 7.2 9.6 4.3-1.9 7.2-5.1 7.2-9.6V6L12 3Z"/><path d="m8.8 12 2.1 2.1 4.4-4.5"/></svg>`;
+  adminIcon.innerHTML = `<i data-lucide="shield-check" aria-hidden="true"></i>`;
   document.querySelector(".header-actions")?.prepend(adminIcon);
+  window.lucide?.createIcons();
 
   const adminModal = document.createElement("div");
   adminModal.className = "admin-modal";
   adminModal.hidden = true;
-  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close>×</button><p class="account-kicker">Strata admin</p><h2 id="admin-title">Store controls</h2><p class="admin-description">Pay in person is stored in Supabase and refreshed every five seconds. Ban is temporary; Terminate permanently deletes Strata access until an admin unterminates the account.</p><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in the checkout menu</small></span><input type="checkbox" data-pay-in-person-toggle></label><div class="admin-account-controls"><h3>Account status</h3><label>Email address<input type="email" data-admin-account-email placeholder="customer@example.com"></label><label>Firebase UID <span class="account-optional">optional for status prototype</span><input type="text" data-admin-account-uid placeholder="Leave blank to use the email"></label><label>Ban duration in days<input type="number" min="1" step="1" data-admin-ban-days value="7"></label><label>Reason<textarea data-admin-account-reason placeholder="Why is this account being restricted?"></textarea></label><div class="admin-action-row"><button type="button" data-account-action="active">Unban</button><button type="button" data-account-action="banned">Ban</button><button type="button" data-account-action="terminated">Terminate</button><button type="button" data-account-action="active" data-account-label="unterminate">Unterminate</button></div></div><p class="admin-status" data-admin-status role="status"></p></section>`;
+  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close><i data-lucide="x" aria-hidden="true"></i></button><p class="account-kicker">Strata admin</p><h2 id="admin-title">Store controls</h2><p class="admin-description">Pay in person is stored in Supabase and refreshed every five seconds. Ban is temporary; Terminate permanently deletes Strata access until an admin unterminates the account.</p><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in the checkout menu</small></span><input type="checkbox" data-pay-in-person-toggle></label><div class="admin-account-controls"><h3>Account status</h3><label>Email address<input type="email" data-admin-account-email placeholder="customer@example.com"></label><label>Firebase UID <span class="account-optional">optional for status prototype</span><input type="text" data-admin-account-uid placeholder="Leave blank to use the email"></label><label>Ban duration in days<input type="number" min="1" step="1" data-admin-ban-days value="7"></label><label>Reason<textarea data-admin-account-reason placeholder="Why is this account being restricted?"></textarea></label><div class="admin-action-row"><button type="button" data-account-action="active">Unban</button><button type="button" data-account-action="banned">Ban</button><button type="button" data-account-action="terminated">Terminate</button><button type="button" data-account-action="active" data-account-label="unterminate">Unterminate</button></div></div><p class="admin-status" data-admin-status role="status"></p></section>`;
   document.body.append(adminModal);
+  window.lucide?.createIcons();
   const adminToggle = adminModal.querySelector("[data-pay-in-person-toggle]");
   const adminStatus = adminModal.querySelector("[data-admin-status]");
   const adminAccountEmail = adminModal.querySelector("[data-admin-account-email]");

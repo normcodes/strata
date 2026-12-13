@@ -27,6 +27,7 @@
 .item-image-track img.is-leaving-left { transform: translateX(-100%); }
 .item-image-track img.is-leaving-right { transform: translateX(100%); }
 .item-arrow { position: absolute; z-index: 2; top: 50%; display: grid; width: 27px; height: 27px; place-items: center; padding: 0; border: 1px solid rgba(255, 255, 255, .55); border-radius: 50%; background: rgba(20, 27, 23, .34); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; transform: translateY(-50%); }
+.item-arrow svg { width: 15px; height: 15px; stroke-width: 2; }
 .item-arrow:hover { background: rgba(20, 27, 23, .68); }
 .item-arrow--prev { left: 8px; }
 .item-arrow--next { right: 8px; }
