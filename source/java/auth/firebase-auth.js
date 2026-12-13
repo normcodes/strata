@@ -5,7 +5,7 @@
     projectId: "strata-e9a39",
     storageBucket: "strata-e9a39.firebasestorage.app",
     messagingSenderId: "1004846780290",
-    appId: "1:1004846780290:web:8c70fe6baaaeab536dc99b"
+    appId: "1:1004846780290:web:904a8ed489d0310d6dc99b"
   };
 
   const accountIcon = document.querySelector(".account-icon");
