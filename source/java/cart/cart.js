@@ -125,6 +125,10 @@
   const checkoutItems = document.querySelector("[data-checkout-items]");
   if (checkoutItems) {
     const checkoutTotal = document.querySelector("[data-checkout-total]");
+    const checkoutCount = document.querySelector("[data-checkout-count]");
+    const payButton = document.querySelector("[data-placeholder-pay]");
+    const payButtonLabel = document.querySelector("[data-pay-button-label]");
+    const payButtonPrice = document.querySelector("[data-pay-button-price]");
     const renderCheckout = () => {
       checkoutItems.replaceChildren();
       if (!cart.length) {
@@ -149,9 +153,17 @@
           checkoutItems.append(row);
         });
       }
-      if (checkoutTotal) checkoutTotal.textContent = cart.length ? formatPrice(cartTotal()) : "Total pending";
+      const totalText = cart.length ? formatPrice(cartTotal()) : "Total pending";
+      if (checkoutTotal) checkoutTotal.textContent = totalText;
+      if (checkoutCount) checkoutCount.textContent = `${cart.reduce((total, item) => total + item.quantity, 0)} item${cart.reduce((total, item) => total + item.quantity, 0) === 1 ? "" : "s"}`;
+      if (payButtonPrice) payButtonPrice.textContent = totalText;
     };
     renderCheckout();
+    payButton?.addEventListener("click", () => {
+      if (payButtonLabel) payButtonLabel.textContent = "Paid";
+      payButton.classList.add("is-paid");
+      payButton.disabled = true;
+    });
 
     const locationButton = document.querySelector("[data-use-location]");
     const locationStatus = document.querySelector("[data-location-status]");

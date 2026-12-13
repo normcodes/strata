@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./source/style/auth.css?v=firebase-auth-1">
   <link rel="stylesheet" href="./source/style/cart.css?v=cart-placeholder-1">
   <script src="./source/java/animations/navigation.js?v=printed-items-2" defer></script>
+  <script src="./source/java/theme.js?v=theme-1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js" defer></script>
@@ -20,37 +21,40 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="./" aria-label="Strata home"><span class="brand-mark"><img src="./assets/images/strata-logo.png" alt=""></span><span class="brand-wordmark">STRATA</span></a>
-      <div class="header-actions"><a class="cart-link" href="#cart" aria-label="Cart, 0 items" title="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.3 11h10.9L21 7H6.1"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg><b data-cart-count>0</b></a><a class="account-icon" href="#account" aria-label="Account" title="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.8-3.4 3.1-5.2 6.5-5.2s5.7 1.8 6.5 5.2"/></svg></a></div>
+      <div class="header-actions"><a class="cart-link" href="#cart" aria-label="Cart, 0 items" title="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.3 11h10.9L21 7H6.1"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg><b data-cart-count>0</b></a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">☾</button><a class="account-icon" href="#account" aria-label="Account" title="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.8-3.4 3.1-5.2 6.5-5.2s5.7 1.8 6.5 5.2"/></svg></a></div>
     </div>
   </header>
   <main class="checkout-main" id="checkout-main">
     <div class="checkout-shell">
       <header class="checkout-header"><p class="hero-eyebrow">Preview only</p><h1>Review your printed objects.</h1><p>This checkout page is a placeholder. No payment, order submission, or purchase will happen here yet.</p></header>
       <div class="checkout-grid">
-        <section class="checkout-card"><h2>Items</h2><div data-checkout-items></div><div class="checkout-total"><span>Order total</span><span data-checkout-total>Total pending</span></div></section>
-        <section class="checkout-card">
-          <h2>Delivery details</h2>
-          <form class="checkout-form" onsubmit="return false;">
-            <label>Billing address<textarea name="billingAddress" placeholder="Billing address"></textarea></label>
-            <h3 class="checkout-address-title">Delivery address</h3>
-            <label>Delivery address<textarea name="deliveryAddress" placeholder="Where should the printed objects go?"></textarea></label>
-            <label>Delivery method<select name="deliveryMethod" data-delivery-method><option value="standard">Standard delivery — estimate pending</option><option value="pickup">Local pickup — estimate pending</option></select></label>
-            <button class="location-button" type="button" data-use-location>Use my current location</button>
-            <p class="location-status" data-location-status>Location is optional. You can enter an address instead.</p>
-            <details class="checkout-disclosure" open>
-              <summary><span>Payment method</span><strong data-payment-summary>Credit / debit card</strong></summary>
-              <div class="checkout-disclosure-body">
-                <label>Choose payment method<select name="paymentMethod" data-payment-method><option value="card">Credit / debit card</option><option value="person" data-pay-in-person>Pay in person — verify location near CCCS</option></select></label>
-                <div class="payment-fields" data-card-fields>
-                  <label>Card number<input inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"></label>
-                  <div class="payment-field-row"><label>Expiration<input inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY"></label><label>Security code<input inputmode="numeric" autocomplete="cc-csc" placeholder="CVC"></label></div>
-                </div>
-                <p class="pay-person-note" data-pay-person-note hidden>Pay in person is available only when your current location is near a CCCS site in South Philadelphia. No payment is submitted here.</p>
+        <section class="checkout-card checkout-items-card"><div class="checkout-card-heading"><div><p class="checkout-section-kicker">Your selection</p><h2>Items</h2></div><span class="checkout-count" data-checkout-count></span></div><div data-checkout-items></div><div class="checkout-total"><span>Order total</span><strong data-checkout-total>Total pending</strong></div></section>
+        <div class="checkout-side">
+          <details class="checkout-section" open>
+            <summary><span class="checkout-summary-title"><span class="checkout-summary-number">1</span><span><strong>Delivery details</strong><small>Billing, address, and delivery method</small></span></span><span class="checkout-summary-state">Edit</span></summary>
+            <form class="checkout-form checkout-section-body" onsubmit="return false;">
+              <label>Billing address<textarea name="billingAddress" placeholder="Billing address"></textarea></label>
+              <label>Delivery address<textarea name="deliveryAddress" placeholder="Where should the printed objects go?"></textarea></label>
+              <label>Delivery method<select name="deliveryMethod" data-delivery-method><option value="standard">Standard delivery — estimate pending</option><option value="pickup">Local pickup — estimate pending</option></select></label>
+              <button class="location-button" type="button" data-use-location>Use my current location</button>
+              <p class="location-status" data-location-status>Location is optional. You can enter an address instead.</p>
+            </form>
+          </details>
+          <details class="checkout-section">
+            <summary><span class="checkout-summary-title"><span class="checkout-summary-number">2</span><span><strong>Payment</strong><small>Credit / debit card or local pickup</small></span></span><span class="checkout-summary-state">Open</span></summary>
+            <form class="checkout-form checkout-section-body" onsubmit="return false;">
+              <label>Payment method<select name="paymentMethod" data-payment-method><option value="card">Credit / debit card</option><option value="person" data-pay-in-person>Pay in person — verify location near CCCS</option></select></label>
+              <div class="payment-fields" data-card-fields>
+                <label>Card number<input inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"></label>
+                <div class="payment-field-row"><label>Expiration<input inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY"></label><label>Security code<input inputmode="numeric" autocomplete="cc-csc" placeholder="CVC"></label></div>
               </div>
-            </details>
-          </form>
+              <p class="pay-person-note" data-pay-person-note hidden>Pay in person is available only when your current location is near a CCCS site in South Philadelphia. No payment is submitted here.</p>
+              <button class="placeholder-pay-button" type="button" data-placeholder-pay><span class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span data-pay-button-label>Pay</span><strong data-pay-button-price>Total pending</strong></button>
+              <p class="payment-placeholder-note">Placeholder only. No payment is processed and no order is submitted.</p>
+            </form>
+          </details>
           <p class="checkout-placeholder">Delivery calculation is a placeholder. When Strata delivery zones and pricing are configured, this step can use your location and delivery address to calculate an estimate.</p>
-        </section>
+        </div>
       </div>
     </div>
   </main>

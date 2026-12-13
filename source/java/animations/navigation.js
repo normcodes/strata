@@ -177,6 +177,7 @@
     if (!response.ok) throw new Error(`Unable to load ${carousel.dataset.settings}`);
     const settings = await response.json();
     const entries = Array.isArray(settings.hero) ? [...settings.hero] : [];
+    carousel.classList.add("is-loading");
     await Promise.all(entries.map((entry) => new Promise((resolve, reject) => {
       const image = new Image();
       image.decoding = "async";
@@ -197,8 +198,7 @@
     }
     const track = carousel.querySelector(".hero-track");
     const dotsContainer = carousel.querySelector(".hero-dots");
-    carousel.classList.add("is-loading");
-
+    const slideReadyPromises = [];
     entries.forEach((entry, index) => {
       const slide = document.createElement("article");
       slide.className = `hero-slide${index === 0 ? " is-active" : ""}`;
@@ -211,9 +211,19 @@
       image.alt = entry.alt || entry.header;
       image.title = entry.alt || entry.header;
       slide.classList.add("is-loading");
-      image.addEventListener("load", () => {
-        slide.classList.remove("is-loading");
-      }, { once: true });
+      slideReadyPromises.push(new Promise((resolve) => {
+        const finish = async () => {
+          try {
+            if (image.decode) await image.decode();
+          } catch (error) {
+            // The image loaded; continue if a browser rejects decode().
+          }
+          resolve();
+        };
+        if (image.complete && image.naturalWidth > 0) finish();
+        else image.addEventListener("load", finish, { once: true });
+        image.addEventListener("error", resolve, { once: true });
+      }));
       slide.querySelector(".hero-heading").replaceWith(heading);
       slide.querySelector(".hero-description").textContent = entry.desc;
       track.append(slide);
@@ -229,6 +239,7 @@
       dotsContainer.append(dot);
     });
 
+    await Promise.all(slideReadyPromises);
     track.querySelectorAll(".hero-slide").forEach((slide) => slide.classList.remove("is-loading"));
     carousel.classList.remove("is-loading");
 
