@@ -37,7 +37,7 @@ body.cart-modal-open { overflow: hidden; }
 .checkout-count { color: #718078; font-size: 11px; }
 .checkout-side { display: grid; gap: 12px; }
 .checkout-section { overflow: hidden; border: 1px solid #dfe8e1; border-radius: 16px; background: #fff; box-shadow: 0 10px 26px rgba(22, 39, 27, .04); }
-.checkout-section summary { display: flex; min-height: 78px; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; color: #1b271e; cursor: pointer; list-style: none; }
+.checkout-section summary { display: block; min-height: 78px; padding: 14px 18px; color: #1b271e; cursor: pointer; list-style: none; }
 .checkout-section summary::-webkit-details-marker { display: none !important; }
 .checkout-section summary::marker { display: none; content: ""; }
 .checkout-summary-title { display: flex; align-items: center; gap: 12px; }
