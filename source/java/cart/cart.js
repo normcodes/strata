@@ -13,6 +13,35 @@
   const writeCart = (cart) => localStorage.setItem(storageKey, JSON.stringify(cart));
   const formatPrice = (value) => Number.isFinite(Number(value)) ? `$${Number(value).toFixed(2)}` : "Price pending";
   const cartTotal = () => cart.reduce((total, item) => total + (Number(item.price) || 0) * item.quantity, 0);
+  const sizeWeight = { small: 1, medium: 1, large: 4 };
+  const shippingPrice = { small: 1.99, medium: 5.99, large: 7.99 };
+  const getPackages = () => {
+    const units = [];
+    cart.forEach((item) => {
+      const weight = sizeWeight[item.size] || sizeWeight.medium;
+      for (let index = 0; index < item.quantity; index += 1) units.push({ weight, size: item.size || "medium" });
+    });
+    units.sort((a, b) => b.weight - a.weight);
+    const packages = [];
+    units.forEach((unit) => {
+      const openPackage = packages.find((entry) => entry.weight + unit.weight <= 4);
+      if (openPackage) {
+        openPackage.weight += unit.weight;
+        openPackage.items.push(unit);
+      } else packages.push({ weight: unit.weight, items: [unit] });
+    });
+    return packages.map((entry) => {
+      const smallCount = entry.items.filter((item) => item.size === "small").length;
+      const mediumCount = entry.items.filter((item) => item.size === "medium").length;
+      const hasLarge = entry.items.some((item) => item.size === "large");
+      const size = hasLarge || entry.weight >= 4 || smallCount >= 4 || mediumCount >= 4 ? "large" : smallCount >= 2 || mediumCount >= 1 ? "medium" : "small";
+      return { ...entry, size };
+    });
+  };
+  const getShippingFee = (deliveryMethod) => {
+    if (deliveryMethod !== "shipping" || !cart.length || cartTotal() >= 50) return 0;
+    return getPackages().reduce((total, packageInfo) => total + shippingPrice[packageInfo.size], 0);
+  };
   const escapeText = (value) => String(value || "");
   let cart = readCart();
 
@@ -115,7 +144,7 @@
       existing.quantity += 1;
       if (!existing.price) existing.price = Number(card.dataset.price) || null;
     }
-    else cart.push({ id, name, image, price: Number(card.dataset.price) || null, quantity: 1 });
+    else cart.push({ id, name, image, size: card.dataset.size || "medium", price: Number(card.dataset.price) || null, quantity: 1 });
     writeCart(cart);
     updateCount();
     button.classList.add("is-added");
@@ -130,6 +159,13 @@
     const payButton = document.querySelector("[data-placeholder-pay]");
     const payButtonLabel = document.querySelector("[data-pay-button-label]");
     const payButtonPrice = document.querySelector("[data-pay-button-price]");
+    const deliveryOptions = [...document.querySelectorAll("[data-delivery-method]")];
+    const shippingFeeLabels = [...document.querySelectorAll("[data-shipping-fee]")];
+    const shippingSummary = document.querySelector("[data-shipping-summary]");
+    let selectedDelivery = deliveryOptions.find((option) => option.checked)?.value || "shipping";
+    const updateDeliveryCards = () => {
+      deliveryOptions.forEach((option) => option.closest(".delivery-option")?.classList.toggle("is-selected", option.checked));
+    };
     const renderCheckout = () => {
       checkoutItems.replaceChildren();
       if (!cart.length) {
@@ -154,10 +190,20 @@
           checkoutItems.append(row);
         });
       }
-      const totalText = cart.length ? formatPrice(cartTotal()) : "Total pending";
+      const packages = getPackages();
+      const shippingFee = getShippingFee(selectedDelivery);
+      const totalText = cart.length ? formatPrice(cartTotal() + shippingFee) : "Total pending";
       if (checkoutTotal) checkoutTotal.textContent = totalText;
       if (checkoutCount) checkoutCount.textContent = `${cart.reduce((total, item) => total + item.quantity, 0)} item${cart.reduce((total, item) => total + item.quantity, 0) === 1 ? "" : "s"}`;
       if (payButtonPrice) payButtonPrice.textContent = totalText;
+      shippingFeeLabels.forEach((label) => { label.textContent = shippingFee ? formatPrice(shippingFee) : cartTotal() >= 50 ? "Free over $50" : "Free"; });
+      if (shippingSummary) {
+        if (!cart.length) shippingSummary.textContent = "Add an item to calculate shipping.";
+        else if (selectedDelivery !== "shipping") shippingSummary.textContent = "Deliver in person selected — shipping is free.";
+        else if (cartTotal() >= 50) shippingSummary.textContent = `Shipping is free on orders over $50. ${packages.length} order${packages.length === 1 ? "" : "s"} planned.`;
+        else shippingSummary.textContent = `${formatPrice(shippingFee)} shipping · ${packages.length} order${packages.length === 1 ? "" : "s"} planned${packages.length > 1 ? " because the items need separate packages" : ""}.`;
+      }
+      updateDeliveryCards();
     };
     renderCheckout();
     const receipt = document.querySelector("[data-transaction-receipt]");
@@ -187,7 +233,6 @@
       payButton.disabled = true;
     });
 
-    const deliveryMethod = document.querySelector("[data-delivery-method]");
     const paymentTabs = [...document.querySelectorAll("[data-payment-tab]")];
     const paymentPanels = [...document.querySelectorAll("[data-payment-panel]")];
     const cardFields = document.querySelector("[data-card-fields]");
@@ -224,7 +269,10 @@
     setPaymentMethod();
     applyPayInPersonSetting();
     window.addEventListener("strata-pay-in-person-setting", applyPayInPersonSetting);
-    if (deliveryMethod && !deliveryMethod.value) deliveryMethod.selectedIndex = 0;
+    deliveryOptions.forEach((option) => option.addEventListener("change", () => {
+      selectedDelivery = option.value;
+      renderCheckout();
+    }));
   }
 
   updateCount();

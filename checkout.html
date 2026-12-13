@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Strata Order preview for printed objects, delivery details, and placeholder payment methods.">
   <title>Order preview — Strata</title>
-  <link rel="stylesheet" href="./source/style/site.css?v=printed-items-4">
-  <link rel="stylesheet" href="./source/style/auth.css?v=firebase-auth-3">
-  <link rel="stylesheet" href="./source/style/cart.css?v=cart-order-1">
+  <link rel="stylesheet" href="./source/style/site.css?v=printed-items-5">
+  <link rel="stylesheet" href="./source/style/auth.css?v=firebase-auth-4">
+  <link rel="stylesheet" href="./source/style/cart.css?v=cart-order-2">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-  <script src="./source/java/animations/navigation.js?v=hero-queue-2" defer></script>
+  <script src="./source/java/animations/navigation.js?v=hero-queue-3" defer></script>
   <script src="./source/java/theme.js?v=theme-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
-  <script src="./source/java/auth/firebase-auth.js?v=firebase-auth-7" defer></script>
-  <script src="./source/java/cart/cart.js?v=cart-order-1" defer></script>
+  <script src="./source/java/auth/firebase-auth.js?v=firebase-auth-8" defer></script>
+  <script src="./source/java/cart/cart.js?v=cart-order-2" defer></script>
 </head>
 <body class="checkout-page">
   <a class="skip-link" href="#checkout-main">Skip to checkout</a>
@@ -34,10 +34,11 @@
           <details class="checkout-section" open>
             <summary><span class="checkout-summary-title"><span class="checkout-summary-number">1</span><span><strong>Delivery details</strong><small>Billing, address, and delivery method</small></span></span></summary>
             <form class="checkout-form checkout-section-body" onsubmit="return false;">
-              <label>Billing address<input name="billingAddress" type="text" autocomplete="street-address" list="billing-address-suggestions" placeholder="Start typing your billing address"></label>
+              <label>Billing address<input name="billingAddress" type="text" autocomplete="billing street-address" list="billing-address-suggestions" placeholder="Start typing your billing address"></label>
               <datalist id="billing-address-suggestions"><option value="Philadelphia, PA"></option><option value="New York, NY"></option><option value="Wilmington, DE"></option></datalist>
-              <label>Delivery address<textarea name="deliveryAddress" placeholder="Where should the printed objects go?"></textarea></label>
-              <label>Delivery method<select name="deliveryMethod" data-delivery-method><option value="standard">Standard delivery — estimate pending</option><option value="pickup">Local pickup — estimate pending</option></select></label>
+              <label>Delivery address<input name="deliveryAddress" type="text" autocomplete="shipping street-address" list="delivery-address-suggestions" placeholder="Start typing your delivery address"></label>
+              <datalist id="delivery-address-suggestions"><option value="Philadelphia, PA"></option><option value="New York, NY"></option><option value="Wilmington, DE"></option></datalist>
+              <fieldset class="delivery-method-fieldset"><legend>Delivery method</legend><div class="delivery-methods" role="radiogroup" aria-label="Delivery method"><label class="delivery-option is-selected"><input type="radio" name="deliveryMethod" value="shipping" data-delivery-method checked><span class="delivery-option-copy"><strong>Shipping</strong><small>Delivered to your address</small></span><b data-shipping-fee>Calculating…</b></label><label class="delivery-option"><input type="radio" name="deliveryMethod" value="in-person" data-delivery-method><span class="delivery-option-copy"><strong>Deliver in person</strong><small>Local hand delivery</small></span><b>Free</b></label></div><p class="shipping-summary" data-shipping-summary></p></fieldset>
             </form>
           </details>
           <details class="checkout-section">

@@ -330,6 +330,13 @@ body.theme-dark .checkout-total { border-color: #2c3a31; }
 body.theme-dark .checkout-section-body { border-color: #2c3a31; }
 body.theme-dark .checkout-form label { color: #b8c7bc; }
 body.theme-dark .checkout-form input, body.theme-dark .checkout-form textarea, body.theme-dark .checkout-form select { border-color: #405247; background: #111813; color: #edf5ef; }
+body.theme-dark .delivery-method-fieldset legend { color: #b8c7bc; }
+body.theme-dark .delivery-option { border-color: #405247; background: #111813; color: #b8c7bc; }
+body.theme-dark .delivery-option.is-selected { border-color: var(--green); background: #213127; }
+body.theme-dark .delivery-option input { border-color: #71877a; background: #111813; }
+body.theme-dark .delivery-option-copy strong { color: #edf5ef; }
+body.theme-dark .delivery-option-copy small, body.theme-dark .shipping-summary { color: #9dad9f; }
+body.theme-dark .delivery-option > b { color: #b9e5c2; }
 body.theme-dark .payment-tab { border-color: #405247; background: #111813; color: #b8c7bc; }
 body.theme-dark .payment-tab.is-selected { border-color: var(--green); background: #213127; color: #b9e5c2; }
 body.theme-dark .payment-panel { border-color: #405247; background: #111813; color: #b8c7bc; }
@@ -338,6 +345,11 @@ body.theme-dark .transaction-receipt { border-color: #41614a; background: #1b302
 body.theme-dark .checkout-section summary::after { border-color: #b9c9bd; }
 body.theme-dark .checkout-summary-number { background: #234b31; color: #baf1c8; }
 body.theme-dark .pay-person-note { background: #213127; color: #b7d4be; }
+body.theme-dark .account-portal-tab, body.theme-dark .account-settings-button { border-color: #405247; background: #111813; color: #b8c7bc; }
+body.theme-dark .account-portal-tab.is-selected { border-color: var(--green); background: #213127; color: #b9e5c2; }
+body.theme-dark .account-portal-panel, body.theme-dark .account-settings-panel { border-color: #2c3a31; background: #18211c; }
+body.theme-dark .account-portal-panel strong, body.theme-dark .account-settings-panel strong { color: #edf5ef; }
+body.theme-dark .account-portal-panel p, body.theme-dark .account-settings-panel p { color: #9dad9f; }
 body.theme-dark .location-button { border-color: #41614a; background: #1b3021; color: #b9e5c2; }
 body.theme-dark .shop-main { background: #101512; }
 body.theme-dark .catalog-heading h2, body.theme-dark .catalog-count { color: #edf5ef; }

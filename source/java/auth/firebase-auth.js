@@ -43,13 +43,18 @@
         <button class="account-switch" type="button" data-account-mode>New here? Create an account</button>
       </div>
       <div class="account-view account-view--signed-in" hidden>
-        <div class="account-profile-summary"><div class="account-avatar" data-avatar> S </div><div><strong data-user-name>Strata member</strong><span data-user-email></span></div></div>
-        <form class="account-form" data-profile-form>
+        <div class="account-profile-summary"><div class="account-avatar" data-avatar> S </div><div><strong data-user-name>Strata member</strong><span data-user-email></span><button class="account-edit-profile" type="button" data-edit-profile>Edit profile</button></div></div>
+        <div class="account-portal-tabs" role="tablist" aria-label="Account portal"><button type="button" class="account-portal-tab is-selected" role="tab" aria-selected="true" data-account-tab="coupons"><i data-lucide="ticket-percent" aria-hidden="true"></i><span>Coupons</span></button><button type="button" class="account-portal-tab" role="tab" aria-selected="false" data-account-tab="gift-cards"><i data-lucide="gift" aria-hidden="true"></i><span>Gift cards</span></button><button type="button" class="account-portal-tab" role="tab" aria-selected="false" data-account-tab="orders"><i data-lucide="package-check" aria-hidden="true"></i><span>Orders</span></button></div>
+        <section class="account-portal-panel" data-account-panel="coupons"><strong>Coupons</strong><p>Your available Strata discounts will appear here.</p><button type="button" class="account-portal-action">Add a coupon</button></section>
+        <section class="account-portal-panel" data-account-panel="gift-cards" hidden><strong>Gift cards</strong><p>Save and use Strata gift cards from your account.</p><button type="button" class="account-portal-action">Add a gift card</button></section>
+        <section class="account-portal-panel" data-account-panel="orders" hidden><strong>Orders</strong><p>Your order history will appear here after Strata orders are enabled.</p></section>
+        <section class="account-settings-panel" data-account-settings hidden><strong>Settings</strong><p>Profile settings are saved to your Firebase account.</p></section>
+        <form class="account-form" data-profile-form hidden>
           <label>Nickname<input name="displayName" type="text" maxlength="60" autocomplete="nickname" placeholder="How should we call you?"></label>
           <label>Profile picture URL <span class="account-optional">optional</span><input name="photoURL" type="url" autocomplete="url" placeholder="https://…"></label>
           <button class="account-submit" type="submit">Save profile</button>
         </form>
-        <button class="account-signout" type="button" data-signout>Sign out</button>
+        <div class="account-portal-actions"><button class="account-settings-button" type="button" data-account-settings-toggle>Settings</button><button class="account-signout" type="button" data-signout>Log out</button></div>
       </div>
       <p class="account-status" role="status" aria-live="polite"></p>
     </section>`;
@@ -139,6 +144,11 @@
   const title = modal.querySelector("#account-title");
   const emailForm = modal.querySelector("[data-email-form]");
   const profileForm = modal.querySelector("[data-profile-form]");
+  const editProfileButton = modal.querySelector("[data-edit-profile]");
+  const portalTabs = [...modal.querySelectorAll("[data-account-tab]")];
+  const portalPanels = [...modal.querySelectorAll("[data-account-panel]")];
+  const settingsToggle = modal.querySelector("[data-account-settings-toggle]");
+  const settingsPanel = modal.querySelector("[data-account-settings]");
   let accountMode = "signin";
   let currentUser = null;
 
@@ -197,6 +207,10 @@
     signedInView.hidden = !user;
     title.textContent = user ? "Your Strata account" : "Sign in to Strata";
     if (user) {
+      profileForm.hidden = true;
+      if (settingsPanel) settingsPanel.hidden = true;
+      portalPanels.forEach((panel) => { panel.hidden = panel.dataset.accountPanel !== "coupons"; });
+      portalTabs.forEach((tab) => { const active = tab.dataset.accountTab === "coupons"; tab.classList.toggle("is-selected", active); tab.setAttribute("aria-selected", String(active)); });
       modal.querySelector("[data-user-name]").textContent = user.displayName || "Strata member";
       modal.querySelector("[data-user-email]").textContent = user.email || "Anonymous guest";
       modal.querySelector("[data-avatar]").innerHTML = safePhotoURL(user.photoURL) ? `<img src="${safePhotoURL(user.photoURL)}" alt="">` : initials(user);
@@ -209,7 +223,7 @@
     modal.hidden = false;
     document.body.classList.add("account-modal-open");
     setStatus();
-    modal.querySelector(currentUser ? "[data-profile-form] input" : "[data-email-form] input")?.focus();
+    modal.querySelector(currentUser ? "[data-edit-profile]" : "[data-email-form] input")?.focus();
   };
 
   const closeModal = () => {
@@ -219,6 +233,16 @@
 
   const setBusy = (busy) => {
     modal.querySelectorAll("button, input").forEach((control) => { control.disabled = busy; });
+  };
+
+  const showPortalPanel = (name) => {
+    portalTabs.forEach((tab) => {
+      const active = tab.dataset.accountTab === name;
+      tab.classList.toggle("is-selected", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    portalPanels.forEach((panel) => { panel.hidden = panel.dataset.accountPanel !== name; });
+    if (settingsPanel) settingsPanel.hidden = true;
   };
 
   accountIcon.addEventListener("click", (event) => { event.preventDefault(); openModal(); });
@@ -231,6 +255,22 @@
     modal.querySelector("[data-account-mode]").textContent = accountMode === "signin" ? "New here? Create an account" : "Already have an account? Sign in";
     emailForm.elements.password.autocomplete = accountMode === "signin" ? "current-password" : "new-password";
     setStatus();
+  });
+
+  editProfileButton?.addEventListener("click", () => {
+    if (settingsPanel) settingsPanel.hidden = true;
+    if (profileForm) profileForm.hidden = false;
+    profileForm?.elements.displayName.focus();
+  });
+  portalTabs.forEach((tab) => tab.addEventListener("click", () => {
+    if (profileForm) profileForm.hidden = true;
+    showPortalPanel(tab.dataset.accountTab);
+  }));
+  settingsToggle?.addEventListener("click", () => {
+    if (profileForm) profileForm.hidden = true;
+    portalPanels.forEach((panel) => { panel.hidden = true; });
+    portalTabs.forEach((tab) => { tab.classList.remove("is-selected"); tab.setAttribute("aria-selected", "false"); });
+    if (settingsPanel) settingsPanel.hidden = !settingsPanel.hidden;
   });
 
   emailForm.addEventListener("submit", async (event) => {
@@ -302,6 +342,7 @@
         photoURL: profileForm.elements.photoURL.value.trim() || null
       });
       renderUser(auth.currentUser);
+      profileForm.hidden = true;
       setStatus("Profile saved.");
     } catch (error) {
       setStatus(friendlyError(error), true);
