@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Strata 3D printing systems, materials, and tools.">
   <title>Strata — 3D printing, made precise</title>
-  <link rel="stylesheet" href="./source/style/site.css?v=carousel-loading-3">
-  <script src="./source/java/animations/navigation.js?v=carousel-loading-3" defer></script>
+  <link rel="stylesheet" href="./source/style/site.css?v=shop-categories-1">
+  <script src="./source/java/animations/navigation.js?v=shop-categories-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#primary-navigation">Skip to navigation</a>
@@ -24,8 +24,13 @@
             <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-shop">Shop <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>
             <div class="dropdown" id="menu-shop" aria-label="Shop menu">
               <div class="dropdown-inner">
-                <p class="dropdown-kicker">Choose your filament</p>
-                <div class="filament-grid" data-filaments aria-label="Available filaments"></div>
+                <p class="dropdown-kicker">Shop Strata</p>
+                <div class="shop-grid" aria-label="Shop categories">
+                  <a class="shop-option" href="#printers"><span class="shop-icon"><img src="./assets/images/product-placeholder.svg" alt=""></span><span><strong>3D printers</strong><small>Explore the range</small></span></a>
+                  <a class="shop-option" href="#systems"><span class="shop-icon"><img src="./assets/images/product-placeholder.svg" alt=""></span><span><strong>Print systems</strong><small>Ready to make more</small></span></a>
+                  <a class="shop-option" href="#accessories"><span class="shop-icon"><img src="./assets/images/product-placeholder.svg" alt=""></span><span><strong>Accessories</strong><small>Complete your setup</small></span></a>
+                  <a class="shop-option" href="#materials"><span class="shop-icon"><img src="./assets/images/product-placeholder.svg" alt=""></span><span><strong>Materials</strong><small>Built for every project</small></span></a>
+                </div>
               </div>
             </div>
           </li>
@@ -66,7 +71,7 @@
   </header>
 
   <main>
-    <section class="hero-carousel" data-settings="./source/config/settings.json?v=filaments-1" aria-label="Featured Strata products">
+    <section class="hero-carousel" data-settings="./source/config/settings.json?v=shop-categories-1" aria-label="Featured Strata products">
       <div class="hero-track" aria-live="polite"></div>
       <button class="hero-arrow hero-arrow--prev" type="button" aria-label="Previous featured image"><span aria-hidden="true">←</span></button>
       <button class="hero-arrow hero-arrow--next" type="button" aria-label="Next featured image"><span aria-hidden="true">→</span></button>

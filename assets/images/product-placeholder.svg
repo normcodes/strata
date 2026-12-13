@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" role="img" aria-label="Product placeholder">
+  <rect x="18" y="20" width="84" height="60" rx="8" fill="#f8fbf9" stroke="#78867d" stroke-width="3"/>
+  <rect x="28" y="30" width="64" height="38" rx="4" fill="#dfe8e2" stroke="#9aa9a0" stroke-width="2"/>
+  <path d="M43 55h34M49 48h22" fill="none" stroke="#0aaa4f" stroke-linecap="round" stroke-width="4"/>
+  <circle cx="84" cy="26" r="4" fill="#0aaa4f"/>
+  <path d="M32 80h56" stroke="#66736b" stroke-linecap="round" stroke-width="4"/>
+</svg>
