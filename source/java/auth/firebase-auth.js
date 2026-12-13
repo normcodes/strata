@@ -12,6 +12,9 @@
   if (!accountIcon || !window.firebase) return;
   const adminEmails = new Set(["yourlocalbacon000@gmail.com", "youraveragerobloxbaconof@gmail.com", "norman.chen@cccsphilly.org"]);
   const payInPersonKey = "strata-pay-in-person-enabled-v1";
+  const supabaseUrl = "https://gsqamxjlhafygzqwsplk.supabase.co";
+  const supabaseAnonKey = "sb_publishable_AQcAMkTblQszfhqihB7hhw_KOGJTTAW";
+  const supabaseClient = window.supabase?.createClient(supabaseUrl, supabaseAnonKey);
 
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
@@ -64,12 +67,26 @@
   const adminModal = document.createElement("div");
   adminModal.className = "admin-modal";
   adminModal.hidden = true;
-  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close>×</button><p class="account-kicker">Temporary admin</p><h2 id="admin-title">Store controls</h2><p class="admin-description">These controls are a local prototype and are not secure server-side permissions yet.</p><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in the checkout menu</small></span><input type="checkbox" data-pay-in-person-toggle></label><p class="admin-status" data-admin-status role="status"></p></section>`;
+  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close>×</button><p class="account-kicker">Strata admin</p><h2 id="admin-title">Store controls</h2><p class="admin-description">Pay in person is stored in Supabase and refreshed every five seconds. Account actions are status records; Firebase user deletion still needs a server function.</p><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in the checkout menu</small></span><input type="checkbox" data-pay-in-person-toggle></label><div class="admin-account-controls"><h3>Account status</h3><label>Email address<input type="email" data-admin-account-email placeholder="customer@example.com"></label><label>Firebase UID <span class="account-optional">optional for status prototype</span><input type="text" data-admin-account-uid placeholder="Leave blank to use the email"></label><label>Reason<textarea data-admin-account-reason placeholder="Why is this account being restricted?"></textarea></label><div class="admin-action-row"><button type="button" data-account-action="active">Reactivate</button><button type="button" data-account-action="banned">Ban</button><button type="button" data-account-action="terminated">Terminate</button></div></div><p class="admin-status" data-admin-status role="status"></p></section>`;
   document.body.append(adminModal);
   const adminToggle = adminModal.querySelector("[data-pay-in-person-toggle]");
   const adminStatus = adminModal.querySelector("[data-admin-status]");
+  const adminAccountEmail = adminModal.querySelector("[data-admin-account-email]");
+  const adminAccountUid = adminModal.querySelector("[data-admin-account-uid]");
+  const adminAccountReason = adminModal.querySelector("[data-admin-account-reason]");
   const readPayInPersonSetting = () => localStorage.getItem(payInPersonKey) !== "false";
   const broadcastPayInPersonSetting = () => window.dispatchEvent(new CustomEvent("strata-pay-in-person-setting"));
+  const refreshPayInPersonSetting = async () => {
+    if (!supabaseClient) return;
+    const { data, error } = await supabaseClient.from("store_settings").select("value").eq("key", "pay_in_person_enabled").limit(1).maybeSingle();
+    if (!error && data?.value && typeof data.value.enabled === "boolean") {
+      localStorage.setItem(payInPersonKey, String(data.value.enabled));
+      broadcastPayInPersonSetting();
+      renderAdminSetting();
+    }
+  };
+  window.strataSupabaseClient = supabaseClient;
+  window.strataRefreshPayInPersonSetting = refreshPayInPersonSetting;
   const renderAdminSetting = () => {
     adminToggle.checked = readPayInPersonSetting();
     adminStatus.textContent = adminToggle.checked ? "Pay in person is shown." : "Pay in person is disabled.";
@@ -78,10 +95,34 @@
   adminIcon.addEventListener("click", () => { renderAdminSetting(); adminModal.hidden = false; adminToggle.focus(); });
   adminModal.querySelectorAll("[data-admin-close]").forEach((element) => element.addEventListener("click", closeAdmin));
   adminToggle.addEventListener("change", () => {
-    localStorage.setItem(payInPersonKey, String(adminToggle.checked));
+    const enabled = adminToggle.checked;
+    localStorage.setItem(payInPersonKey, String(enabled));
     renderAdminSetting();
     broadcastPayInPersonSetting();
+    supabaseClient?.rpc("set_pay_in_person_enabled", { p_enabled: enabled, p_admin_email: currentUser?.email || "" }).then(({ error }) => {
+      if (error) adminStatus.textContent = `Could not save the setting: ${error.message}`;
+    });
   });
+  adminModal.querySelectorAll("[data-account-action]").forEach((button) => button.addEventListener("click", async () => {
+    const email = adminAccountEmail.value.trim().toLowerCase();
+    const uid = adminAccountUid.value.trim() || `email:${email}`;
+    const reason = adminAccountReason.value.trim();
+    const accountStatus = button.dataset.accountAction;
+    if (!email || !reason) {
+      adminStatus.textContent = "Enter an email address and a reason first.";
+      return;
+    }
+    if (!supabaseClient) {
+      adminStatus.textContent = "Supabase is unavailable in this browser.";
+      return;
+    }
+    button.disabled = true;
+    const { error } = await supabaseClient.rpc("set_account_status", { p_firebase_uid: uid, p_email: email, p_status: accountStatus, p_reason: reason, p_admin_email: currentUser?.email || "" });
+    button.disabled = false;
+    adminStatus.textContent = error ? `Could not update account: ${error.message}` : `Account marked ${accountStatus}.`;
+  }));
+  window.setInterval(refreshPayInPersonSetting, 5000);
+  refreshPayInPersonSetting();
 
   const signedOutView = modal.querySelector(".account-view--signed-out");
   const signedInView = modal.querySelector(".account-view--signed-in");
@@ -248,5 +289,20 @@
     setStatus("Signed out.");
   });
 
-  auth.onAuthStateChanged(renderUser);
+  const enforceAccountStatus = async (user) => {
+    if (!user || !supabaseClient) return true;
+    const email = (user.email || "").trim().toLowerCase();
+    if (!email) return true;
+    const { data, error } = await supabaseClient.from("account_status").select("status, reason").eq("email", email).limit(1).maybeSingle();
+    if (error || !data || data.status === "active") return true;
+    const label = data.status === "terminated" ? "terminated" : "banned";
+    await auth.signOut();
+    openModal();
+    setStatus(`This account is ${label}. Reason: ${data.reason || "No reason was provided."}`, true);
+    return false;
+  };
+  auth.onAuthStateChanged(async (user) => {
+    if (user && !(await enforceAccountStatus(user))) return;
+    renderUser(user);
+  });
 })();
