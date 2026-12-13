@@ -10,6 +10,8 @@
 
   const accountIcon = document.querySelector(".account-icon");
   if (!accountIcon || !window.firebase) return;
+  const adminEmails = new Set(["yourlocalbacon000@gmail.com", "youraveragerobloxbaconof@gmail.com", "norman.chen@cccsphilly.org"]);
+  const payInPersonKey = "strata-pay-in-person-enabled-v1";
 
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
@@ -49,6 +51,37 @@
       <p class="account-status" role="status" aria-live="polite"></p>
     </section>`;
   document.body.append(modal);
+
+  const adminIcon = document.createElement("button");
+  adminIcon.className = "admin-icon";
+  adminIcon.type = "button";
+  adminIcon.hidden = true;
+  adminIcon.setAttribute("aria-label", "Open Strata admin controls");
+  adminIcon.title = "Admin controls";
+  adminIcon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.8 6v5.4c0 4.5 2.9 7.7 7.2 9.6 4.3-1.9 7.2-5.1 7.2-9.6V6L12 3Z"/><path d="m8.8 12 2.1 2.1 4.4-4.5"/></svg>`;
+  document.querySelector(".header-actions")?.prepend(adminIcon);
+
+  const adminModal = document.createElement("div");
+  adminModal.className = "admin-modal";
+  adminModal.hidden = true;
+  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close>×</button><p class="account-kicker">Temporary admin</p><h2 id="admin-title">Store controls</h2><p class="admin-description">These controls are a local prototype and are not secure server-side permissions yet.</p><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in the checkout menu</small></span><input type="checkbox" data-pay-in-person-toggle></label><p class="admin-status" data-admin-status role="status"></p></section>`;
+  document.body.append(adminModal);
+  const adminToggle = adminModal.querySelector("[data-pay-in-person-toggle]");
+  const adminStatus = adminModal.querySelector("[data-admin-status]");
+  const readPayInPersonSetting = () => localStorage.getItem(payInPersonKey) !== "false";
+  const broadcastPayInPersonSetting = () => window.dispatchEvent(new CustomEvent("strata-pay-in-person-setting"));
+  const renderAdminSetting = () => {
+    adminToggle.checked = readPayInPersonSetting();
+    adminStatus.textContent = adminToggle.checked ? "Pay in person is shown." : "Pay in person is disabled.";
+  };
+  const closeAdmin = () => { adminModal.hidden = true; };
+  adminIcon.addEventListener("click", () => { renderAdminSetting(); adminModal.hidden = false; adminToggle.focus(); });
+  adminModal.querySelectorAll("[data-admin-close]").forEach((element) => element.addEventListener("click", closeAdmin));
+  adminToggle.addEventListener("change", () => {
+    localStorage.setItem(payInPersonKey, String(adminToggle.checked));
+    renderAdminSetting();
+    broadcastPayInPersonSetting();
+  });
 
   const signedOutView = modal.querySelector(".account-view--signed-out");
   const signedInView = modal.querySelector(".account-view--signed-in");
@@ -99,6 +132,9 @@
     accountIcon.classList.toggle("is-signed-in", Boolean(user));
     accountIcon.setAttribute("aria-label", user ? `Account, ${user.displayName || user.email || "signed in"}` : "Account");
     accountIcon.innerHTML = avatarMarkup(user);
+    const isAdmin = Boolean(user?.email && adminEmails.has(user.email.toLowerCase()));
+    adminIcon.hidden = !isAdmin;
+    if (!isAdmin) closeAdmin();
   };
 
   const renderUser = (user) => {

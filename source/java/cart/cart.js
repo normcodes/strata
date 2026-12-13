@@ -1,6 +1,7 @@
 (() => {
   const storageKey = "strata-cart-v1";
   const locationKey = "strata-delivery-location-v1";
+  const payInPersonKey = "strata-pay-in-person-enabled-v1";
   const readCart = () => {
     try {
       const value = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -159,6 +160,7 @@
     const paymentSummary = document.querySelector("[data-payment-summary]");
     const payPersonOption = document.querySelector("[data-pay-in-person]");
     const payPersonNote = document.querySelector("[data-pay-person-note]");
+    let nearCCCS = false;
     const cccsSites = [
       { latitude: 39.9389397, longitude: -75.1581474 },
       { latitude: 39.934454, longitude: -75.1654137 }
@@ -172,6 +174,18 @@
       return earthRadiusMiles * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     };
     const isPhiladelphia = (latitude, longitude) => latitude >= 39.87 && latitude <= 40.15 && longitude >= -75.30 && longitude <= -74.95;
+    const payInPersonEnabled = () => localStorage.getItem(payInPersonKey) !== "false";
+    const applyPayInPersonSetting = () => {
+      const enabled = payInPersonEnabled();
+      if (payPersonOption) {
+        payPersonOption.hidden = !enabled;
+        payPersonOption.disabled = !enabled || !nearCCCS;
+      }
+      if (!enabled && paymentMethod?.value === "person") {
+        paymentMethod.value = "card";
+        setPaymentMethod();
+      }
+    };
     const setPaymentMethod = () => {
       const person = paymentMethod?.value === "person";
       if (cardFields) cardFields.hidden = person;
@@ -180,6 +194,8 @@
     };
     paymentMethod?.addEventListener("change", setPaymentMethod);
     setPaymentMethod();
+    applyPayInPersonSetting();
+    window.addEventListener("strata-pay-in-person-setting", applyPayInPersonSetting);
     locationButton?.addEventListener("click", () => {
       if (!navigator.geolocation) {
         locationStatus.textContent = "Location is not available in this browser.";
@@ -190,8 +206,8 @@
       navigator.geolocation.getCurrentPosition((position) => {
         const { latitude, longitude } = position.coords;
         localStorage.setItem(locationKey, JSON.stringify({ latitude, longitude }));
-        const nearCCCS = isPhiladelphia(latitude, longitude) && cccsSites.some((site) => milesBetween(latitude, longitude, site.latitude, site.longitude) <= 1);
-        if (payPersonOption) payPersonOption.hidden = !nearCCCS;
+        nearCCCS = isPhiladelphia(latitude, longitude) && cccsSites.some((site) => milesBetween(latitude, longitude, site.latitude, site.longitude) <= 1);
+        applyPayInPersonSetting();
         if (!nearCCCS && paymentMethod?.value === "person") {
           paymentMethod.value = "card";
           setPaymentMethod();

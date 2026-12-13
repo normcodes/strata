@@ -33,6 +33,22 @@
 .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .account-icon.is-signed-in { overflow: hidden; padding: 0; }
 .account-icon.is-signed-in img { width: 100%; height: 100%; object-fit: cover; }
+.admin-icon[hidden] { display: none; }
+.admin-icon { display: grid; width: 34px; height: 34px; place-items: center; padding: 7px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+.admin-icon:hover { background: rgba(255, 255, 255, .12); }
+.admin-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+.admin-modal[hidden] { display: none; }
+.admin-modal { position: fixed; z-index: 90; inset: 0; display: grid; place-items: center; padding: 22px; }
+.admin-backdrop { position: absolute; inset: 0; background: rgba(4, 9, 6, .68); backdrop-filter: blur(5px); }
+.admin-dialog { position: relative; width: min(100%, 410px); padding: 32px; border: 1px solid #dfe8e1; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 28px 80px rgba(0, 0, 0, .3); }
+.admin-dialog h2 { margin: 0; color: #17221a; font-size: 28px; letter-spacing: -.05em; }
+.admin-description { margin: 11px 0 22px; color: #718078; font-size: 12px; line-height: 1.5; }
+.admin-toggle { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px; border: 1px solid #dce6df; border-radius: 7px; background: #f8fbf8; color: #26372b; cursor: pointer; }
+.admin-toggle span { display: grid; gap: 4px; }
+.admin-toggle strong { font-size: 13px; }
+.admin-toggle small { color: #718078; font-size: 10px; font-weight: 500; }
+.admin-toggle input { width: 19px; height: 19px; accent-color: var(--green); }
+.admin-status { min-height: 18px; margin: 13px 0 0; color: #4c6554; font-size: 11px; }
 body.account-modal-open { overflow: hidden; }
 @media (max-width: 560px) {
   .account-modal { padding: 12px; }
