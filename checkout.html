@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Strata checkout placeholder for reviewing printed objects and delivery details.">
   <title>Checkout preview — Strata</title>
-  <link rel="stylesheet" href="./source/style/site.css?v=printed-items-2">
+  <link rel="stylesheet" href="./source/style/site.css?v=printed-items-3">
   <link rel="stylesheet" href="./source/style/auth.css?v=firebase-auth-2">
-  <link rel="stylesheet" href="./source/style/cart.css?v=cart-placeholder-2">
+  <link rel="stylesheet" href="./source/style/cart.css?v=cart-placeholder-3">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="./source/java/animations/navigation.js?v=hero-performance-1" defer></script>
   <script src="./source/java/theme.js?v=theme-2" defer></script>
@@ -15,7 +15,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
   <script src="./source/java/auth/firebase-auth.js?v=firebase-auth-6" defer></script>
-  <script src="./source/java/cart/cart.js?v=cart-placeholder-2" defer></script>
+  <script src="./source/java/cart/cart.js?v=cart-placeholder-3" defer></script>
 </head>
 <body class="checkout-page">
   <a class="skip-link" href="#checkout-main">Skip to checkout</a>
@@ -42,13 +42,18 @@
             </form>
           </details>
           <details class="checkout-section">
-            <summary><span class="checkout-summary-title"><span class="checkout-summary-number">2</span><span><strong>Payment</strong><small>Credit / debit card or local pickup</small></span></span></summary>
+            <summary><span class="checkout-summary-title"><span class="checkout-summary-number">2</span><span><strong>Payment</strong><small>Choose a payment method</small></span></span></summary>
             <form class="checkout-form checkout-section-body" onsubmit="return false;">
-              <label>Payment method<select name="paymentMethod" data-payment-method><option value="card">Credit / debit card</option><option value="person" data-pay-in-person>Pay in person — verify location near CCCS</option></select></label>
-              <div class="payment-fields" data-card-fields>
+              <div class="payment-tabs" role="tablist" aria-label="Payment methods">
+                <button class="payment-tab is-selected" type="button" role="tab" aria-selected="true" aria-controls="payment-panel-card" data-payment-tab="card"><i data-lucide="credit-card" aria-hidden="true"></i><span>Credit / debit</span></button>
+                <button class="payment-tab" type="button" role="tab" aria-selected="false" aria-controls="payment-panel-paypal" data-payment-tab="paypal"><i data-lucide="wallet-cards" aria-hidden="true"></i><span>PayPal</span></button>
+                <button class="payment-tab" type="button" role="tab" aria-selected="false" aria-controls="payment-panel-person" data-payment-tab="person" data-pay-in-person hidden><i data-lucide="hand-coins" aria-hidden="true"></i><span>Pay in person</span></button>
+              </div>
+              <div class="payment-fields" id="payment-panel-card" role="tabpanel" data-payment-panel="card">
                 <label>Card number<input inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"></label>
                 <div class="payment-field-row"><label>Expiration<input inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY"></label><label>Security code<input inputmode="numeric" autocomplete="cc-csc" placeholder="CVC"></label></div>
               </div>
+              <div class="payment-panel payment-panel--paypal" id="payment-panel-paypal" role="tabpanel" data-payment-panel="paypal" hidden><i data-lucide="wallet-cards" aria-hidden="true"></i><strong>PayPal</strong><p>PayPal will be available here when payments are enabled.</p></div>
               <p class="pay-person-note" data-pay-person-note hidden>Pay in person is available only when your current location is near a CCCS site in South Philadelphia. No payment is submitted here.</p>
               <button class="placeholder-pay-button" type="button" data-placeholder-pay><span class="lock-icon" aria-hidden="true"><i data-lucide="lock-keyhole"></i></span><span data-pay-button-label>Pay</span><strong data-pay-button-price>Total pending</strong></button>
               <p class="payment-placeholder-note">Preview only. No payment is processed and no order is submitted.</p>

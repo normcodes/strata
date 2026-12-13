@@ -168,12 +168,14 @@
 
     const locationButton = document.querySelector("[data-use-location]");
     const locationStatus = document.querySelector("[data-location-status]");
-    const paymentMethod = document.querySelector("[data-payment-method]");
+    const paymentTabs = [...document.querySelectorAll("[data-payment-tab]")];
+    const paymentPanels = [...document.querySelectorAll("[data-payment-panel]")];
     const cardFields = document.querySelector("[data-card-fields]");
     const paymentSummary = document.querySelector("[data-payment-summary]");
     const payPersonOption = document.querySelector("[data-pay-in-person]");
     const payPersonNote = document.querySelector("[data-pay-person-note]");
     let nearCCCS = false;
+    let selectedPayment = "card";
     const cccsSites = [
       { latitude: 39.9389397, longitude: -75.1581474 },
       { latitude: 39.934454, longitude: -75.1654137 }
@@ -194,18 +196,25 @@
         payPersonOption.hidden = !enabled;
         payPersonOption.disabled = !enabled || !nearCCCS;
       }
-      if (!enabled && paymentMethod?.value === "person") {
-        paymentMethod.value = "card";
-        setPaymentMethod();
+      if (!enabled && selectedPayment === "person") {
+        setPaymentMethod("card");
       }
     };
-    const setPaymentMethod = () => {
-      const person = paymentMethod?.value === "person";
-      if (cardFields) cardFields.hidden = person;
-      if (payPersonNote) payPersonNote.hidden = !person;
-      if (paymentSummary) paymentSummary.textContent = person ? "Pay in person" : "Credit / debit card";
+    const setPaymentMethod = (method = selectedPayment) => {
+      selectedPayment = method;
+      paymentTabs.forEach((tab) => {
+        const active = tab.dataset.paymentTab === selectedPayment;
+        tab.classList.toggle("is-selected", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      paymentPanels.forEach((panel) => { panel.hidden = panel.dataset.paymentPanel !== selectedPayment; });
+      if (cardFields) cardFields.hidden = selectedPayment !== "card";
+      if (payPersonNote) payPersonNote.hidden = selectedPayment !== "person";
+      if (paymentSummary) paymentSummary.textContent = selectedPayment === "person" ? "Pay in person" : selectedPayment === "paypal" ? "PayPal" : "Credit / debit card";
     };
-    paymentMethod?.addEventListener("change", setPaymentMethod);
+    paymentTabs.forEach((tab) => tab.addEventListener("click", () => {
+      if (!tab.disabled && !tab.hidden) setPaymentMethod(tab.dataset.paymentTab);
+    }));
     setPaymentMethod();
     applyPayInPersonSetting();
     window.addEventListener("strata-pay-in-person-setting", applyPayInPersonSetting);
@@ -221,9 +230,8 @@
         localStorage.setItem(locationKey, JSON.stringify({ latitude, longitude }));
         nearCCCS = isPhiladelphia(latitude, longitude) && cccsSites.some((site) => milesBetween(latitude, longitude, site.latitude, site.longitude) <= 1);
         applyPayInPersonSetting();
-        if (!nearCCCS && paymentMethod?.value === "person") {
-          paymentMethod.value = "card";
-          setPaymentMethod();
+        if (!nearCCCS && selectedPayment === "person") {
+          setPaymentMethod("card");
         }
         locationStatus.textContent = nearCCCS
           ? "Location detected near CCCS. Pay in person is now available."

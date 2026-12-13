@@ -62,8 +62,18 @@ body.cart-modal-open { overflow: hidden; }
 .checkout-form textarea { min-height: 80px; resize: vertical; }
 .checkout-form input:focus, .checkout-form textarea:focus, .checkout-form select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(10, 170, 79, .12); }
 .checkout-form [hidden] { display: none !important; }
+.payment-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.payment-tab { display: grid; min-height: 64px; align-content: center; justify-items: center; gap: 6px; padding: 8px 6px; border: 1px solid #d6e1d9; border-radius: 8px; background: #fff; color: #607066; font-size: 10px; font-weight: 750; cursor: pointer; transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease; }
+.payment-tab svg { width: 18px; height: 18px; stroke-width: 1.8; }
+.payment-tab:hover { border-color: #99b9a2; transform: translateY(-1px); }
+.payment-tab.is-selected { border-color: var(--green); background: #eff9f1; color: #267142; box-shadow: 0 0 0 2px rgba(10, 170, 79, .12); }
+.payment-tab:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .payment-fields { display: grid; gap: 13px; }
 .payment-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.payment-panel { display: grid; gap: 8px; padding: 18px; border: 1px dashed #cbd9ce; border-radius: 8px; background: #f7faf7; color: #4d6353; }
+.payment-panel svg { width: 22px; height: 22px; }
+.payment-panel strong { color: #1b271e; font-size: 13px; }
+.payment-panel p { margin: 0; font-size: 11px; line-height: 1.45; }
 .pay-person-note { margin: 0; padding: 11px; border-radius: 5px; background: #f3f7f3; color: #4d6353; font-size: 10px; line-height: 1.45; }
 .placeholder-pay-button { display: flex; min-height: 48px; align-items: center; gap: 10px; padding: 0 14px; border: 0; border-radius: 8px; background: #111714; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
 .placeholder-pay-button strong { margin-left: auto; font-size: 12px; }
