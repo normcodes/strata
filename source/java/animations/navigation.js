@@ -36,7 +36,7 @@
   dropdownItems.forEach((item) => {
     const trigger = item.querySelector(".nav-trigger");
 
-    item.addEventListener("pointerenter", () => {
+    trigger.addEventListener("pointerenter", () => {
       cancelClose(item);
       if (!touchLayout.matches) {
         closeDropdowns(item);
@@ -230,11 +230,6 @@
       slide.classList.add("is-loading");
       image.addEventListener("load", () => {
         slide.classList.remove("is-loading");
-        if (index === 0) {
-          carousel.classList.remove("is-loading");
-          firstImageReady = true;
-          if (activeSlide === 0) armTimer();
-        }
       }, { once: true });
       slide.querySelector(".hero-heading").replaceWith(heading);
       slide.querySelector(".hero-description").textContent = entry.desc;
@@ -251,6 +246,9 @@
       dotsContainer.append(dot);
     });
 
+    track.querySelectorAll(".hero-slide").forEach((slide) => slide.classList.remove("is-loading"));
+    carousel.classList.remove("is-loading");
+
     const firstSlide = track.querySelector(".hero-slide");
     const loopSlide = firstSlide.cloneNode(true);
     loopSlide.classList.remove("is-active");
@@ -266,7 +264,6 @@
     let activeSlide = 0;
     let timer;
     let transitionTimer;
-    let firstImageReady = false;
 
     const armTimer = () => {
       window.clearTimeout(timer);
@@ -311,7 +308,7 @@
         dot.setAttribute("aria-selected", String(active));
         if (active) restartDotProgress(dot);
       });
-      if (firstImageReady) armTimer();
+      armTimer();
 
       if (wrapsForward) {
         transitionTimer = window.setTimeout(() => {
@@ -338,13 +335,7 @@
       if (event.key === "ArrowRight") showSlide(activeSlide + 1, 1);
     });
     showSlide(0, 1, true);
-    const firstImage = slides[0]?.querySelector("img");
-    if (firstImage?.complete && firstImage.naturalWidth > 0) {
-      slides[0].classList.remove("is-loading");
-      carousel.classList.remove("is-loading");
-      firstImageReady = true;
-      armTimer();
-    }
+    armTimer();
   };
 
   loadCarousel().catch((error) => console.error("Strata carousel:", error));

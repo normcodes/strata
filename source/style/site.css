@@ -29,7 +29,7 @@ body::before {
   pointer-events: none;
   transition: opacity .16s ease;
 }
-body:has(.site-header:hover)::before,
+body:has(.nav-trigger:hover)::before,
 body:has(.nav-item--dropdown.is-open)::before,
 body:has(.nav-item--dropdown:focus-within)::before { opacity: 1; }
 
