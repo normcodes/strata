@@ -68,7 +68,7 @@ body.cart-modal-open { overflow: hidden; }
 .delivery-option:hover { border-color: #99b9a2; }
 .delivery-option::before { width: 14px; height: 14px; border: 1.5px solid #a8b8ad; border-radius: 50%; background: transparent; content: ""; transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
 .delivery-option.is-selected { border-color: #c9d7cc; background: #fff; box-shadow: none; }
-.delivery-option.is-selected::before { border-color: var(--green); background: var(--green); box-shadow: inset 0 0 0 3px #fff; }
+.delivery-option.is-selected::before { border-color: var(--green); background: radial-gradient(circle, var(--green) 0 4px, #fff 4.5px); box-shadow: none; }
 .delivery-option input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .delivery-option-copy { display: grid; gap: 4px; }
 .delivery-option-copy strong { color: #26372b; font-size: 11px; }

@@ -334,7 +334,7 @@ body.theme-dark .delivery-method-fieldset legend { color: #b8c7bc; }
 body.theme-dark .delivery-option { border-color: #405247; background: #111813; color: #b8c7bc; }
 body.theme-dark .delivery-option.is-selected { border-color: #53675a; background: #111813; }
 body.theme-dark .delivery-option::before { border-color: #71877a; }
-body.theme-dark .delivery-option.is-selected::before { border-color: var(--green); background: var(--green); box-shadow: inset 0 0 0 3px #111813; }
+body.theme-dark .delivery-option.is-selected::before { border-color: var(--green); background: radial-gradient(circle, var(--green) 0 4px, #111813 4.5px); box-shadow: none; }
 body.theme-dark .delivery-option-copy strong { color: #edf5ef; }
 body.theme-dark .delivery-option-copy small, body.theme-dark .shipping-summary { color: #9dad9f; }
 body.theme-dark .delivery-option > b { color: #b9e5c2; }
