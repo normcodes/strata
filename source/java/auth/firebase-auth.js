@@ -77,7 +77,7 @@
   const adminAccountUid = adminModal.querySelector("[data-admin-account-uid]");
   const adminBanDays = adminModal.querySelector("[data-admin-ban-days]");
   const adminAccountReason = adminModal.querySelector("[data-admin-account-reason]");
-  const readPayInPersonSetting = () => localStorage.getItem(payInPersonKey) !== "false";
+  const readPayInPersonSetting = () => localStorage.getItem(payInPersonKey) === "true";
   const broadcastPayInPersonSetting = () => window.dispatchEvent(new CustomEvent("strata-pay-in-person-setting"));
   const refreshPayInPersonSetting = async () => {
     if (!supabaseClient) return;

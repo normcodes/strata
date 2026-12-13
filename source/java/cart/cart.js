@@ -1,7 +1,7 @@
 (() => {
   const storageKey = "strata-cart-v1";
-  const locationKey = "strata-delivery-location-v1";
   const payInPersonKey = "strata-pay-in-person-enabled-v1";
+  const receiptKey = "strata-transaction-receipt-v1";
   const readCart = () => {
     try {
       const value = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -160,41 +160,47 @@
       if (payButtonPrice) payButtonPrice.textContent = totalText;
     };
     renderCheckout();
+    const receipt = document.querySelector("[data-transaction-receipt]");
+    const receiptOrderNumber = document.querySelector("[data-receipt-order-number]");
+    const receiptExpiry = document.querySelector("[data-receipt-expiry]");
+    const formatReceiptDate = (value) => new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    const renderReceipt = (value) => {
+      if (!value || value.expiresAt <= Date.now()) {
+        if (value) localStorage.removeItem(receiptKey);
+        receipt?.setAttribute("hidden", "");
+        return;
+      }
+      if (receiptOrderNumber) receiptOrderNumber.textContent = value.orderNumber;
+      if (receiptExpiry) receiptExpiry.textContent = `This receipt summary is removed on ${formatReceiptDate(value.expiresAt)}. Payment details are not stored.`;
+      receipt?.removeAttribute("hidden");
+    };
+    let storedReceipt = null;
+    try { storedReceipt = JSON.parse(localStorage.getItem(receiptKey) || "null"); } catch (error) { localStorage.removeItem(receiptKey); }
+    renderReceipt(storedReceipt);
     payButton?.addEventListener("click", () => {
-      if (payButtonLabel) payButtonLabel.textContent = "Paid";
+      const createdAt = Date.now();
+      const value = { orderNumber: `STR-${new Date(createdAt).toISOString().slice(0, 10).replaceAll("-", "")}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`, paymentMethod: selectedPayment, createdAt, expiresAt: createdAt + 7 * 86400000 };
+      localStorage.setItem(receiptKey, JSON.stringify(value));
+      renderReceipt(value);
+      if (payButtonLabel) payButtonLabel.textContent = selectedPayment === "person" ? "Order created" : "Paid";
       payButton.classList.add("is-paid");
       payButton.disabled = true;
     });
 
-    const locationButton = document.querySelector("[data-use-location]");
-    const locationStatus = document.querySelector("[data-location-status]");
+    const deliveryMethod = document.querySelector("[data-delivery-method]");
     const paymentTabs = [...document.querySelectorAll("[data-payment-tab]")];
     const paymentPanels = [...document.querySelectorAll("[data-payment-panel]")];
     const cardFields = document.querySelector("[data-card-fields]");
     const paymentSummary = document.querySelector("[data-payment-summary]");
     const payPersonOption = document.querySelector("[data-pay-in-person]");
     const payPersonNote = document.querySelector("[data-pay-person-note]");
-    let nearCCCS = false;
     let selectedPayment = "card";
-    const cccsSites = [
-      { latitude: 39.9389397, longitude: -75.1581474 },
-      { latitude: 39.934454, longitude: -75.1654137 }
-    ];
-    const milesBetween = (latitudeA, longitudeA, latitudeB, longitudeB) => {
-      const radians = (value) => value * Math.PI / 180;
-      const earthRadiusMiles = 3958.8;
-      const deltaLatitude = radians(latitudeB - latitudeA);
-      const deltaLongitude = radians(longitudeB - longitudeA);
-      const a = Math.sin(deltaLatitude / 2) ** 2 + Math.cos(radians(latitudeA)) * Math.cos(radians(latitudeB)) * Math.sin(deltaLongitude / 2) ** 2;
-      return earthRadiusMiles * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    };
-    const isPhiladelphia = (latitude, longitude) => latitude >= 39.87 && latitude <= 40.15 && longitude >= -75.30 && longitude <= -74.95;
-    const payInPersonEnabled = () => localStorage.getItem(payInPersonKey) !== "false";
+    const payInPersonEnabled = () => localStorage.getItem(payInPersonKey) === "true";
     const applyPayInPersonSetting = () => {
       const enabled = payInPersonEnabled();
       if (payPersonOption) {
         payPersonOption.hidden = !enabled;
-        payPersonOption.disabled = !enabled || !nearCCCS;
+        payPersonOption.disabled = !enabled;
       }
       if (!enabled && selectedPayment === "person") {
         setPaymentMethod("card");
@@ -218,30 +224,7 @@
     setPaymentMethod();
     applyPayInPersonSetting();
     window.addEventListener("strata-pay-in-person-setting", applyPayInPersonSetting);
-    locationButton?.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        locationStatus.textContent = "Location is not available in this browser.";
-        return;
-      }
-      locationButton.disabled = true;
-      locationStatus.textContent = "Requesting your location…";
-      navigator.geolocation.getCurrentPosition((position) => {
-        const { latitude, longitude } = position.coords;
-        localStorage.setItem(locationKey, JSON.stringify({ latitude, longitude }));
-        nearCCCS = isPhiladelphia(latitude, longitude) && cccsSites.some((site) => milesBetween(latitude, longitude, site.latitude, site.longitude) <= 1);
-        applyPayInPersonSetting();
-        if (!nearCCCS && selectedPayment === "person") {
-          setPaymentMethod("card");
-        }
-        locationStatus.textContent = nearCCCS
-          ? "Location detected near CCCS. Pay in person is now available."
-          : "Location detected. Pay in person is only available near CCCS in Philadelphia.";
-        locationButton.disabled = false;
-      }, () => {
-        locationStatus.textContent = "Location was not shared. Enter a delivery address instead.";
-        locationButton.disabled = false;
-      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
-    });
+    if (deliveryMethod && !deliveryMethod.value) deliveryMethod.selectedIndex = 0;
   }
 
   updateCount();

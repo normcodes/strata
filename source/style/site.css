@@ -311,14 +311,13 @@ main { min-height: calc(100vh - 68px); background: #080b0a; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
-.theme-toggle { display: inline-flex; width: 70px; height: 34px; align-items: center; justify-content: space-between; gap: 5px; padding: 4px 6px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 99px; background: #202724; color: #dce8df; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
-.theme-toggle:hover { border-color: rgba(255, 255, 255, .6); background: #2c3831; }
-.theme-toggle svg { width: 14px; height: 14px; stroke-width: 2; }
-.theme-toggle-track { position: relative; display: block; width: 27px; height: 20px; border-radius: 99px; background: rgba(255, 255, 255, .14); }
-.theme-toggle-thumb { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); transition: transform .22s ease, background .22s ease; }
-.theme-toggle[data-theme="dark"] .theme-toggle-thumb { transform: translateX(7px); background: #b7e8c4; }
-.theme-toggle[data-theme="dark"] .theme-toggle-sun { opacity: .5; }
-.theme-toggle:not([data-theme="dark"]) .theme-toggle-moon { opacity: .5; }
+.theme-toggle { position: relative; display: block; width: 48px; height: 27px; padding: 3px; border: 1px solid rgba(255, 255, 255, .34); border-radius: 99px; background: #fff; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+.theme-toggle:hover { border-color: #fff; }
+.theme-toggle svg { display: none; }
+.theme-toggle-track { position: absolute; inset: 3px; display: block; border-radius: 99px; background: transparent; }
+.theme-toggle-thumb { position: absolute; top: 0; left: 0; width: 19px; height: 19px; border-radius: 50%; background: #111714; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: transform .22s ease, background .22s ease; }
+.theme-toggle[data-theme="dark"] { border-color: #4a5d50; background: #26342b; }
+.theme-toggle[data-theme="dark"] .theme-toggle-thumb { transform: translateX(19px); background: #f3faf5; }
 body.theme-dark { background: #101512; color: #e5eee8; }
 body.theme-dark .checkout-main { background: #101512; }
 body.theme-dark .checkout-header h1, body.theme-dark .checkout-card h2, body.theme-dark .checkout-total, body.theme-dark .checkout-total strong { color: #edf5ef; }
@@ -335,6 +334,7 @@ body.theme-dark .payment-tab { border-color: #405247; background: #111813; color
 body.theme-dark .payment-tab.is-selected { border-color: var(--green); background: #213127; color: #b9e5c2; }
 body.theme-dark .payment-panel { border-color: #405247; background: #111813; color: #b8c7bc; }
 body.theme-dark .payment-panel strong { color: #edf5ef; }
+body.theme-dark .transaction-receipt { border-color: #41614a; background: #1b3021; color: #b9e5c2; }
 body.theme-dark .checkout-section summary::after { border-color: #b9c9bd; }
 body.theme-dark .checkout-summary-number { background: #234b31; color: #baf1c8; }
 body.theme-dark .pay-person-note { background: #213127; color: #b7d4be; }
