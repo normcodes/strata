@@ -60,7 +60,6 @@
     });
 
     trigger.addEventListener("click", () => {
-      if (!touchLayout.matches) return;
       const shouldOpen = !item.classList.contains("is-open");
       closeDropdowns(item);
       setDropdownOpen(item, shouldOpen);
