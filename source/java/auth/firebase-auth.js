@@ -159,6 +159,7 @@
       "auth/invalid-api-key": "The Firebase Web API key is invalid. Copy the current key from Firebase Project settings → General → Your apps → Web app config.",
       "auth/unauthorized-domain": `This website domain is not authorized in Firebase. Add ${window.location.hostname} under Authentication → Settings → Authorized domains.`,
       "auth/web-storage-unsupported": "This browser blocked the storage Firebase needs for sign-in. Try a normal browser window instead of a private window.",
+      "auth/too-many-requests": "Too many verification attempts. Wait a few minutes before requesting another email.",
       "auth/account-exists-with-different-credential": "An account already exists with another sign-in method. Use that method first."
     };
     return messages[error.code] || error.message || "Something went wrong. Please try again.";
@@ -247,6 +248,12 @@
           if (error.code !== "auth/user-not-found") throw error;
           result = await auth.createUserWithEmailAndPassword(email, password);
         }
+      }
+      if (!result.user.emailVerified) {
+        await result.user.sendEmailVerification();
+        await auth.signOut();
+        setStatus("Verification email sent. Open the link in that email, then return here and sign in again.");
+        return;
       }
       if (!result.user.displayName) {
         title.textContent = "Finish your Strata profile";
