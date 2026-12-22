@@ -264,7 +264,7 @@
       portalTabs.forEach((tab) => { const active = tab.dataset.accountTab === "coupons"; tab.classList.toggle("is-selected", active); tab.setAttribute("aria-selected", String(active)); });
       modal.querySelector("[data-user-email]").textContent = user.email || "Anonymous guest";
       modal.querySelector("[data-avatar]").innerHTML = safePhotoURL(user.photoURL) ? `<img src="${safePhotoURL(user.photoURL)}" alt="">` : initials(user);
-      editProfileButton.hidden = Boolean(user.isOtpUser);
+      if (editProfileButton) editProfileButton.hidden = Boolean(user.isOtpUser);
       profileForm.elements.displayName.value = user.displayName || "";
       profileForm.elements.photoURL.value = user.photoURL || "";
     }
