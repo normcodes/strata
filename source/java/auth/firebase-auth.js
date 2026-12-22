@@ -376,13 +376,14 @@
     }
   });
 
+  let authBootstrapPending = true;
   auth.getRedirectResult().then(async (result) => {
     if (result?.user) { renderUser(result.user); openModal(); setStatus("Signed in with Google."); }
   }).catch((error) => {
     console.error("Strata Firebase redirect sign-in:", error);
     openModal();
     setStatus(friendlyError(error), true);
-  });
+  }).finally(() => { authBootstrapPending = false; });
 
   modal.querySelectorAll("[data-provider]").forEach((button) => button.addEventListener("click", async () => {
     const providerName = button.dataset.provider;
@@ -391,25 +392,14 @@
     setStatus(`Opening ${providerName} sign-in…`);
     try {
       const provider = providers[providerName]();
-      if (window.location.hostname.endsWith("github.io")) {
-        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-        const redirectStartedAt = Date.now();
-        auth.signInWithRedirect(provider).catch((error) => {
-          console.error("Strata Google redirect sign-in:", error);
-          setBusy(false);
-          setStatus(friendlyError(error), true);
-        });
-        window.setTimeout(() => {
-          if (document.visibilityState === "visible" && Date.now() - redirectStartedAt >= 3500) setStatus("Google sign-in did not redirect. Check that normcodes.github.io is authorized in Firebase Authentication.", true);
-        }, 3500);
-        return;
-      }
       try {
         const result = await auth.signInWithPopup(provider);
         renderUser(result.user);
-        setStatus("Signed in.");
+        openModal();
+        setStatus("Signed in with Google.");
       } catch (error) {
-        if (!["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request", "auth/internal-error", "auth/network-request-failed"].includes(error.code)) throw error;
+        if (!["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(error.code)) throw error;
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
         await auth.signInWithRedirect(provider);
       }
     } catch (error) {
@@ -461,6 +451,7 @@
     return false;
   };
   auth.onAuthStateChanged(async (user) => {
+    if (!user && authBootstrapPending) return;
     if (user && !(await enforceAccountStatus(user))) return;
     renderUser(user);
   });

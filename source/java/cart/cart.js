@@ -14,6 +14,8 @@
   };
   const writeCart = (cart) => localStorage.setItem(storageKey, JSON.stringify(cart));
   const formatPrice = (value) => Number.isFinite(Number(value)) ? `$${Number(value).toFixed(2)}` : "Price pending";
+  const regionNames = { US: "United States", CA: "Canada", GB: "United Kingdom" };
+  const currentRegion = () => document.documentElement.dataset.location || localStorage.getItem("strata-location") || "US";
   const cartTotal = () => cart.reduce((total, item) => total + (Number(item.price) || 0) * item.quantity, 0);
   const sizeWeight = { small: 1, medium: 1, large: 4 };
   const shippingPrice = { small: 1.99, medium: 5.99, large: 7.99 };
@@ -58,10 +60,13 @@
   const modal = document.createElement("div");
   modal.className = "cart-modal";
   modal.hidden = true;
-  modal.innerHTML = `<div class="cart-backdrop" data-cart-close></div><aside class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-dialog-header"><div><p class="cart-kicker">Your selection</p><h2 id="cart-title">Shopping cart</h2></div><button class="cart-close" type="button" aria-label="Close cart" data-cart-close><i data-lucide="x" aria-hidden="true"></i></button></div><div class="cart-lines" data-cart-lines></div><div class="cart-dialog-footer"><p class="cart-note">Choose a finish and delivery method at checkout.</p><a class="cart-checkout" href="${basePath}checkout/">Review checkout</a></div></aside>`;
+  modal.innerHTML = `<div class="cart-backdrop" data-cart-close></div><aside class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-dialog-header"><div><p class="cart-kicker">Your selection</p><h2 id="cart-title">Shopping cart</h2></div><button class="cart-close" type="button" aria-label="Close cart" data-cart-close><i data-lucide="x" aria-hidden="true"></i></button></div><div class="cart-lines" data-cart-lines></div><div class="cart-dialog-footer"><p class="cart-note" data-cart-region-note>Shipping to ${regionNames[currentRegion()] || regionNames.US}.</p><a class="cart-checkout" href="${basePath}checkout/">Review checkout</a></div></aside>`;
   document.body.append(modal);
   window.lucide?.createIcons();
   const lines = modal.querySelector("[data-cart-lines]");
+  const regionNote = modal.querySelector("[data-cart-region-note]");
+  const updateRegionNote = () => { if (regionNote) regionNote.textContent = `Shipping to ${regionNames[currentRegion()] || regionNames.US}. Choose a finish and delivery method at checkout.`; };
+  window.addEventListener("strata-location-change", updateRegionNote);
 
   const createLine = (item) => {
     const line = document.createElement("article");
@@ -205,10 +210,11 @@
       if (payButtonPrice) payButtonPrice.textContent = totalText;
       shippingFeeLabels.forEach((label) => { label.textContent = shippingFee ? formatPrice(shippingFee) : cartTotal() >= 50 ? "Free over $50" : "Free"; });
       if (shippingSummary) {
-        if (!cart.length) shippingSummary.textContent = "Add an item to calculate shipping.";
-        else if (selectedDelivery !== "shipping") shippingSummary.textContent = "Deliver in person selected — shipping is free.";
-        else if (cartTotal() >= 50) shippingSummary.textContent = `Shipping is free on orders over $50. ${packages.length} order${packages.length === 1 ? "" : "s"} planned.`;
-        else shippingSummary.textContent = `${formatPrice(shippingFee)} shipping · ${packages.length} order${packages.length === 1 ? "" : "s"} planned${packages.length > 1 ? " because the items need separate packages" : ""}.`;
+        const destination = regionNames[currentRegion()] || regionNames.US;
+        if (!cart.length) shippingSummary.textContent = `Add an item to calculate shipping to ${destination}.`;
+        else if (selectedDelivery !== "shipping") shippingSummary.textContent = `Deliver in person selected for ${destination} — shipping is free.`;
+        else if (cartTotal() >= 50) shippingSummary.textContent = `Shipping to ${destination} is free on orders over $50. ${packages.length} order${packages.length === 1 ? "" : "s"} planned.`;
+        else shippingSummary.textContent = `${formatPrice(shippingFee)} shipping to ${destination} · ${packages.length} order${packages.length === 1 ? "" : "s"} planned${packages.length > 1 ? " because the items need separate packages" : ""}.`;
       }
       updateDeliveryCards();
     };
@@ -280,6 +286,7 @@
       selectedDelivery = option.value;
       renderCheckout();
     }));
+    window.addEventListener("strata-location-change", renderCheckout);
   }
 
   updateCount();
