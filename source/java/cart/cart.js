@@ -141,10 +141,10 @@
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const existing = cart.find((item) => item.id === id);
     if (existing) {
-      existing.quantity += 1;
+      existing.quantity += Number(card.dataset.quantity) || 1;
       if (!existing.price) existing.price = Number(card.dataset.price) || null;
     }
-    else cart.push({ id, name, image, size: card.dataset.size || "medium", price: Number(card.dataset.price) || null, quantity: 1 });
+    else cart.push({ id, name, image, size: card.dataset.size || "medium", price: Number(card.dataset.price) || null, color: card.querySelector(".filament-choice.is-selected")?.getAttribute("aria-label")?.split(" — ")[0] || "Default", finish: card.dataset.finish || "Standard", quantity: Number(card.dataset.quantity) || 1 });
     writeCart(cart);
     updateCount();
     button.classList.add("is-added");

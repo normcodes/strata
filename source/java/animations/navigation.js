@@ -98,7 +98,7 @@
           card.dataset.size = item.size || "medium";
           const itemImages = Array.isArray(item.images) && item.images.length ? item.images : [item.image];
           const hasGallery = itemImages.length > 1;
-          card.innerHTML = `<div class="item-image${hasGallery ? " item-image--carousel" : ""}"><div class="item-image-track"></div>${hasGallery ? '<button class="item-arrow item-arrow--prev" type="button" aria-label="Previous item image"><i data-lucide="chevron-left" aria-hidden="true"></i></button><button class="item-arrow item-arrow--next" type="button" aria-label="Next item image"><i data-lucide="chevron-right" aria-hidden="true"></i></button><div class="item-image-dots" role="tablist" aria-label="Item images"></div>' : ""}</div><div class="item-details"><h3></h3><p></p><div class="filament-picker"><span class="filament-picker-label">Choose a color</span><div class="filament-choices" role="radiogroup" aria-label="Available colors"></div></div><div class="item-buy"><button class="cart-button" type="button">Add to cart</button></div></div>`;
+          card.innerHTML = `<div class="item-image${hasGallery ? " item-image--carousel" : ""}"><div class="item-image-track"></div>${hasGallery ? '<button class="item-arrow item-arrow--prev" type="button" aria-label="Previous item image"><i data-lucide="chevron-left" aria-hidden="true"></i></button><button class="item-arrow item-arrow--next" type="button" aria-label="Next item image"><i data-lucide="chevron-right" aria-hidden="true"></i></button><div class="item-image-dots" role="tablist" aria-label="Item images"></div>' : ""}</div><div class="item-details"><h3></h3><p></p><div class="item-buy"><button class="configure-button" type="button" aria-expanded="false">Choose options</button></div><div class="product-options-menu" hidden><div class="filament-picker"><span class="filament-picker-label">Color</span><div class="filament-choices" role="radiogroup" aria-label="Available colors"></div></div><label class="option-field">Finish<select data-finish><option>Standard</option><option>Silk</option><option>Matte</option></select></label><label class="option-field">Quantity<input data-quantity type="number" min="1" value="1"></label><button class="cart-button" type="button">Add to cart</button></div></div>`;
           const imageTrack = card.querySelector(".item-image-track");
           itemImages.forEach((imageName, imageIndex) => {
             const image = document.createElement("img");
@@ -165,6 +165,11 @@
             });
             choices.append(choice);
           });
+          const configureButton = card.querySelector(".configure-button");
+          const optionsMenu = card.querySelector(".product-options-menu");
+          configureButton.addEventListener("click", () => { const open = optionsMenu.hidden; optionsMenu.hidden = !open; configureButton.setAttribute("aria-expanded", String(open)); configureButton.textContent = open ? "Close options" : "Choose options"; if (open) optionsMenu.querySelector("[data-quantity]")?.focus(); });
+          optionsMenu.querySelector("[data-quantity]")?.addEventListener("input", (event) => { card.dataset.quantity = String(Math.max(1, Number(event.target.value) || 1)); });
+          optionsMenu.querySelector("[data-finish]")?.addEventListener("change", (event) => { card.dataset.finish = event.target.value; });
           return card;
         }));
         window.lucide?.createIcons();

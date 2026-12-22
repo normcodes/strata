@@ -79,3 +79,41 @@ body.account-modal-open { overflow: hidden; }
   .account-dialog { padding: 27px 22px 24px; }
   .account-dialog h2 { font-size: 27px; }
 }
+
+/* Admin workspace */
+.admin-dialog { width: min(100%, 860px); max-height: min(850px, calc(100vh - 32px)); overflow: auto; padding: 30px; border-radius: 22px; }
+.admin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.admin-header h2 { margin-top: 0; }
+.admin-live-dot { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; background: #eef8f0; color: #267142; font-size: 10px; font-weight: 800; }
+.admin-live-dot::before { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; content: ""; }
+.admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 22px 0 18px; }
+.admin-tab { display: flex; min-height: 58px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #dce6df; border-radius: 11px; background: #fbfcfb; color: #718078; font-size: 11px; font-weight: 800; cursor: pointer; }
+.admin-tab svg { width: 16px; height: 16px; }
+.admin-tab.is-selected { border-color: var(--green); background: #eff9f1; color: #267142; box-shadow: 0 0 0 2px rgba(10,170,79,.1); }
+.admin-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.admin-panel-heading > div { display: grid; gap: 4px; }
+.admin-panel-heading strong { color: #1b271e; font-size: 14px; }
+.admin-panel-heading small { color: #718078; font-size: 10px; }
+.admin-refresh, .admin-primary-button { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; padding: 0 11px; border: 1px solid #cddbd0; border-radius: 7px; background: #fff; color: #385441; font-size: 10px; font-weight: 800; cursor: pointer; }
+.admin-refresh svg, .admin-primary-button svg { width: 14px; height: 14px; }
+.admin-table-wrap { overflow: auto; border: 1px solid #e1e9e3; border-radius: 11px; }
+.admin-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 11px; }
+.admin-table th { padding: 10px 12px; background: #f5f8f5; color: #718078; font-size: 9px; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+.admin-table td { padding: 12px; border-top: 1px solid #edf1ee; color: #32483a; }
+.admin-filter { display: flex !important; align-items: center; gap: 7px; color: #516057 !important; font-size: 10px !important; font-weight: 750 !important; cursor: pointer; }
+.admin-filter input { width: 16px !important; height: 16px; accent-color: var(--green); }
+.admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.admin-inside-form { display: grid; gap: 12px; padding: 15px; border: 1px solid #e1e9e3; border-radius: 11px; background: #f8fbf8; }
+.admin-inside-form .admin-primary-button { justify-self: start; border: 0; background: var(--green); color: #fff; }
+.admin-settings-strip { margin-top: 18px; padding-top: 18px; border-top: 1px solid #e5ebe6; }
+.inside-order-list { display: grid; gap: 8px; margin-top: 14px; }
+.inside-order-card { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 10px; padding: 12px; border: 1px solid #e1e9e3; border-radius: 10px; }
+.inside-order-card > div { display: grid; gap: 4px; min-width: 0; }
+.inside-order-card strong { color: #26372b; font-size: 12px; }
+.inside-order-card small { overflow: hidden; color: #718078; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.inside-order-card > button { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 7px; background: #fff1ef; color: #a23e35; cursor: pointer; }
+.inside-order-card > button svg { width: 14px; height: 14px; }
+.admin-payment-pill { padding: 5px 7px; border-radius: 999px; background: #f1f3f2; color: #718078; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.admin-payment-pill.is-paid { background: #eaf7ed; color: #267142; }
+.admin-empty { color: #718078; font-size: 11px; }
+@media (max-width: 620px) { .admin-dialog { padding: 22px 16px; } .admin-tabs { gap: 5px; } .admin-tab { min-height: 52px; flex-direction: column; gap: 4px; font-size: 9px; } .admin-panel-heading { align-items: flex-start; flex-direction: column; } .admin-form-grid { grid-template-columns: 1fr; } }

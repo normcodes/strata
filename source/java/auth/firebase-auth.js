@@ -73,67 +73,60 @@
   const adminModal = document.createElement("div");
   adminModal.className = "admin-modal";
   adminModal.hidden = true;
-  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close><i data-lucide="x" aria-hidden="true"></i></button><p class="account-kicker">Strata admin</p><h2 id="admin-title">Store controls</h2><p class="admin-description">Pay in person is stored in Supabase and refreshed every five seconds. Ban is temporary; Terminate permanently deletes Strata access until an admin unterminates the account.</p><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in the checkout menu</small></span><input type="checkbox" data-pay-in-person-toggle></label><div class="admin-account-controls"><h3>Account status</h3><label>Email address<input type="email" data-admin-account-email placeholder="customer@example.com"></label><label>Firebase UID <span class="account-optional">optional for status prototype</span><input type="text" data-admin-account-uid placeholder="Leave blank to use the email"></label><label>Ban duration in days<input type="number" min="1" step="1" data-admin-ban-days value="7"></label><label>Reason<textarea data-admin-account-reason placeholder="Why is this account being restricted?"></textarea></label><div class="admin-action-row"><button type="button" data-account-action="active">Unban</button><button type="button" data-account-action="banned">Ban</button><button type="button" data-account-action="terminated">Terminate</button><button type="button" data-account-action="active" data-account-label="unterminate">Unterminate</button></div></div><p class="admin-status" data-admin-status role="status"></p></section>`;
+  adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close><i data-lucide="x" aria-hidden="true"></i></button><div class="admin-header"><div><p class="account-kicker">Strata admin</p><h2 id="admin-title">Store workspace</h2><p class="admin-description">Manage customers, paid status, and in-person production orders from one place.</p></div><span class="admin-live-dot">Live</span></div><div class="admin-tabs" role="tablist" aria-label="Admin sections"><button class="admin-tab is-selected" type="button" role="tab" aria-selected="true" data-admin-tab="users"><i data-lucide="users" aria-hidden="true"></i><span>Users</span></button><button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-tab="orders"><i data-lucide="shopping-bag" aria-hidden="true"></i><span>Orders</span></button><button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-tab="inside-orders"><i data-lucide="package-plus" aria-hidden="true"></i><span>Inside orders</span></button></div><section class="admin-panel" data-admin-panel="users"><div class="admin-panel-heading"><div><strong>Customers</strong><small>Account status and access</small></div><button type="button" class="admin-refresh" data-admin-refresh><i data-lucide="refresh-cw" aria-hidden="true"></i> Refresh</button></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Email</th><th>Status</th><th>Joined</th></tr></thead><tbody data-admin-users><tr><td colspan="3">Loading users…</td></tr></tbody></table></div><div class="admin-account-controls"><h3>Update account access</h3><div class="admin-form-grid"><label>Email address<input type="email" data-admin-account-email placeholder="customer@example.com"></label><label>Ban days<input type="number" min="1" step="1" data-admin-ban-days value="7"></label></div><label>Reason<textarea data-admin-account-reason placeholder="Why is this account being restricted?"></textarea><div class="admin-action-row"><button type="button" data-account-action="active">Unban</button><button type="button" data-account-action="banned">Ban</button><button type="button" data-account-action="terminated">Terminate</button><button type="button" data-account-action="active" data-account-label="unterminate">Unterminate</button></div></div></section><section class="admin-panel" data-admin-panel="orders" hidden><div class="admin-panel-heading"><div><strong>Orders</strong><small>Filter payment state and fulfillment</small></div><label class="admin-filter"><input type="checkbox" data-paid-filter> Paid in person only</label></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th></tr></thead><tbody data-admin-orders><tr><td colspan="5">Loading orders…</td></tr></tbody></table></div></section><section class="admin-panel" data-admin-panel="inside-orders" hidden><div class="admin-panel-heading"><div><strong>Inside orders</strong><small>Manually record local or production jobs</small></div></div><form class="admin-inside-form" data-inside-order-form><div class="admin-form-grid"><label>Customer<input name="customer" required placeholder="Name or email"></label><label>Color<input name="color" required placeholder="Matte black"></label><label>Item<input name="item" required placeholder="Part name"></label><label>Quantity<input name="quantity" type="number" min="1" value="1" required></label></div><div class="admin-form-grid"><label>Payment<select name="payment"><option value="paid-in-person">Paid in person</option><option value="unpaid">Not paid</option></select></label><label>Notes<input name="notes" placeholder="Size, finish, delivery notes"></label></div><button class="admin-primary-button" type="submit"><i data-lucide="plus" aria-hidden="true"></i> Add inside order</button></form><div class="inside-order-list" data-admin-inside-orders><p class="admin-empty">No inside orders recorded yet.</p></div></section><section class="admin-settings-strip"><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in checkout</small></span><input type="checkbox" data-pay-in-person-toggle></label></section><p class="admin-status" data-admin-status role="status"></p></section>`;
   document.body.append(adminModal);
   window.lucide?.createIcons();
   const adminToggle = adminModal.querySelector("[data-pay-in-person-toggle]");
   const adminStatus = adminModal.querySelector("[data-admin-status]");
   const adminAccountEmail = adminModal.querySelector("[data-admin-account-email]");
-  const adminAccountUid = adminModal.querySelector("[data-admin-account-uid]");
   const adminBanDays = adminModal.querySelector("[data-admin-ban-days]");
   const adminAccountReason = adminModal.querySelector("[data-admin-account-reason]");
+  const adminUsers = adminModal.querySelector("[data-admin-users]");
+  const adminOrders = adminModal.querySelector("[data-admin-orders]");
+  const adminInsideOrders = adminModal.querySelector("[data-admin-inside-orders]");
+  const paidFilter = adminModal.querySelector("[data-paid-filter]");
+  const insideOrderForm = adminModal.querySelector("[data-inside-order-form]");
+  const insideStorageKey = "strata-inside-orders-v1";
   const readPayInPersonSetting = () => localStorage.getItem(payInPersonKey) === "true";
   const broadcastPayInPersonSetting = () => window.dispatchEvent(new CustomEvent("strata-pay-in-person-setting"));
   const refreshPayInPersonSetting = async () => {
     if (!supabaseClient) return;
     const { data, error } = await supabaseClient.from("store_settings").select("value").eq("key", "pay_in_person_enabled").limit(1).maybeSingle();
-    if (!error && data?.value && typeof data.value.enabled === "boolean") {
-      localStorage.setItem(payInPersonKey, String(data.value.enabled));
-      broadcastPayInPersonSetting();
-      renderAdminSetting();
-    }
+    if (!error && data?.value && typeof data.value.enabled === "boolean") { localStorage.setItem(payInPersonKey, String(data.value.enabled)); broadcastPayInPersonSetting(); renderAdminSetting(); }
   };
   window.strataSupabaseClient = supabaseClient;
   window.strataRefreshPayInPersonSetting = refreshPayInPersonSetting;
-  const renderAdminSetting = () => {
-    adminToggle.checked = readPayInPersonSetting();
-    adminStatus.textContent = adminToggle.checked ? "Pay in person is shown." : "Pay in person is disabled.";
+  const renderAdminSetting = () => { adminToggle.checked = readPayInPersonSetting(); };
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[char]));
+  const readInsideOrders = () => { try { return JSON.parse(localStorage.getItem(insideStorageKey) || "[]"); } catch (error) { return []; } };
+  const renderInsideOrders = () => { const orders = readInsideOrders(); adminInsideOrders.innerHTML = orders.length ? orders.map((order) => `<article class="inside-order-card"><div><strong>${escapeHtml(order.item)}</strong><small>${escapeHtml(order.customer)} · ${escapeHtml(order.quantity)} × ${escapeHtml(order.color)}</small></div><span class="admin-payment-pill ${order.payment === "paid-in-person" ? "is-paid" : ""}">${order.payment === "paid-in-person" ? "Paid in person" : "Not paid"}</span><button type="button" data-remove-inside-order="${order.id}" aria-label="Remove ${escapeHtml(order.item)}"><i data-lucide="trash-2" aria-hidden="true"></i></button></article>`).join("") : '<p class="admin-empty">No inside orders recorded yet.</p>'; window.lucide?.createIcons(); };
+  const renderRows = (target, rows, columns, empty) => { target.innerHTML = rows.length ? rows.map((row) => `<tr>${columns.map((column) => `<td>${escapeHtml(typeof column === "function" ? column(row) : row[column])}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${columns.length}">${empty}</td></tr>`; };
+  const loadAdminData = async () => {
+    renderInsideOrders();
+    if (!supabaseClient) { renderRows(adminUsers, [], [], "Supabase is unavailable"); renderRows(adminOrders, [], [], "Supabase is unavailable"); return; }
+    const [{ data: users, error: usersError }, { data: orders, error: ordersError }] = await Promise.all([
+      supabaseClient.from("account_status").select("email, status, created_at").order("created_at", { ascending: false }).limit(100),
+      supabaseClient.from("orders").select("id, customer_email, item_summary, payment_method, status").order("created_at", { ascending: false }).limit(100)
+    ]);
+    renderRows(adminUsers, usersError ? [] : (users || []), ["email", (row) => row.status || "active", (row) => row.created_at ? new Date(row.created_at).toLocaleDateString() : "—"], usersError ? "Users table is not available yet" : "No users found");
+    const filtered = (ordersError ? [] : (orders || [])).filter((row) => !paidFilter.checked || row.payment_method === "paid-in-person");
+    renderRows(adminOrders, filtered, [(row) => row.id || "—", "customer_email", "item_summary", (row) => row.payment_method === "paid-in-person" ? "Paid in person" : (row.payment_method || "Unpaid"), (row) => row.status || "New"], ordersError ? "Orders table is not available yet" : "No matching orders");
   };
   const closeAdmin = () => { adminModal.hidden = true; };
-  adminIcon.addEventListener("click", () => { renderAdminSetting(); adminModal.hidden = false; adminToggle.focus(); });
+  adminIcon.addEventListener("click", () => { renderAdminSetting(); loadAdminData(); adminModal.hidden = false; adminToggle.focus(); });
   adminModal.querySelectorAll("[data-admin-close]").forEach((element) => element.addEventListener("click", closeAdmin));
-  adminToggle.addEventListener("change", () => {
-    const enabled = adminToggle.checked;
-    localStorage.setItem(payInPersonKey, String(enabled));
-    renderAdminSetting();
-    broadcastPayInPersonSetting();
-    supabaseClient?.rpc("set_pay_in_person_enabled", { p_enabled: enabled, p_admin_email: currentUser?.email || "" }).then(({ error }) => {
-      if (error) adminStatus.textContent = `Could not save the setting: ${error.message}`;
-    });
-  });
+  adminModal.querySelectorAll("[data-admin-tab]").forEach((tab) => tab.addEventListener("click", () => { adminModal.querySelectorAll("[data-admin-tab]").forEach((other) => { const active = other === tab; other.classList.toggle("is-selected", active); other.setAttribute("aria-selected", String(active)); }); adminModal.querySelectorAll("[data-admin-panel]").forEach((panel) => { panel.hidden = panel.dataset.adminPanel !== tab.dataset.adminTab; }); }));
+  adminModal.querySelector("[data-admin-refresh]")?.addEventListener("click", loadAdminData);
+  paidFilter.addEventListener("change", loadAdminData);
+  adminToggle.addEventListener("change", () => { const enabled = adminToggle.checked; localStorage.setItem(payInPersonKey, String(enabled)); broadcastPayInPersonSetting(); supabaseClient?.rpc("set_pay_in_person_enabled", { p_enabled: enabled, p_admin_email: currentUser?.email || "" }).then(({ error }) => { if (error) adminStatus.textContent = `Could not save the setting: ${error.message}`; }); });
+  insideOrderForm.addEventListener("submit", (event) => { event.preventDefault(); const data = Object.fromEntries(new FormData(insideOrderForm)); const orders = readInsideOrders(); orders.unshift({ ...data, id: crypto.randomUUID?.() || String(Date.now()) }); localStorage.setItem(insideStorageKey, JSON.stringify(orders)); insideOrderForm.reset(); insideOrderForm.elements.quantity.value = "1"; renderInsideOrders(); adminStatus.textContent = "Inside order added."; });
+  adminModal.addEventListener("click", (event) => { const remove = event.target.closest("[data-remove-inside-order]"); if (!remove) return; localStorage.setItem(insideStorageKey, JSON.stringify(readInsideOrders().filter((order) => order.id !== remove.dataset.removeInsideOrder))); renderInsideOrders(); });
   adminModal.querySelectorAll("[data-account-action]").forEach((button) => button.addEventListener("click", async () => {
-    const email = adminAccountEmail.value.trim().toLowerCase();
-    const uid = adminAccountUid.value.trim() || `email:${email}`;
-    const reason = adminAccountReason.value.trim();
-    const accountStatus = button.dataset.accountAction;
-    const banDays = Number(adminBanDays.value);
-    if (!email || (accountStatus !== "active" && !reason)) {
-      adminStatus.textContent = accountStatus === "active" ? "Enter the account email first." : "Enter an email address and a reason first.";
-      return;
-    }
-    if (accountStatus === "banned" && (!Number.isFinite(banDays) || banDays < 1)) {
-      adminStatus.textContent = "Enter a ban duration of at least one day.";
-      return;
-    }
-    if (!supabaseClient) {
-      adminStatus.textContent = "Supabase is unavailable in this browser.";
-      return;
-    }
-    button.disabled = true;
-    const banExpiresAt = accountStatus === "banned" ? new Date(Date.now() + banDays * 86400000).toISOString() : null;
-    const { error } = await supabaseClient.rpc("set_account_status", { p_firebase_uid: uid, p_email: email, p_status: accountStatus, p_reason: reason, p_admin_email: currentUser?.email || "", p_ban_expires_at: banExpiresAt });
-    button.disabled = false;
-    adminStatus.textContent = error ? `Could not update account: ${error.message}` : accountStatus === "banned" ? `Account banned until ${new Date(banExpiresAt).toLocaleString()}.` : button.dataset.accountLabel === "unterminate" ? "Account unterminated and active again." : accountStatus === "active" ? "Account unbanned and active again." : "Account permanently terminated.";
+    const email = adminAccountEmail.value.trim().toLowerCase(); const reason = adminAccountReason.value.trim(); const accountStatus = button.dataset.accountAction; const banDays = Number(adminBanDays.value);
+    if (!email || (accountStatus !== "active" && !reason)) { adminStatus.textContent = accountStatus === "active" ? "Enter the account email first." : "Enter an email address and a reason first."; return; }
+    if (accountStatus === "banned" && (!Number.isFinite(banDays) || banDays < 1)) { adminStatus.textContent = "Enter a ban duration of at least one day."; return; }
+    if (!supabaseClient) { adminStatus.textContent = "Supabase is unavailable in this browser."; return; }
+    button.disabled = true; const banExpiresAt = accountStatus === "banned" ? new Date(Date.now() + banDays * 86400000).toISOString() : null; const { error } = await supabaseClient.rpc("set_account_status", { p_firebase_uid: `email:${email}`, p_email: email, p_status: accountStatus, p_reason: reason, p_admin_email: currentUser?.email || "", p_ban_expires_at: banExpiresAt }); button.disabled = false; adminStatus.textContent = error ? `Could not update account: ${error.message}` : "Account access updated."; loadAdminData();
   }));
   window.setInterval(refreshPayInPersonSetting, 5000);
   refreshPayInPersonSetting();
@@ -311,8 +304,8 @@
     }
   });
 
-  auth.getRedirectResult().then((result) => {
-    if (result?.user) setStatus("Signed in.");
+  auth.getRedirectResult().then(async (result) => {
+    if (result?.user) { renderUser(result.user); openModal(); setStatus("Signed in with Google."); }
   }).catch((error) => {
     console.error("Strata Firebase redirect sign-in:", error);
     openModal();
@@ -321,17 +314,21 @@
 
   modal.querySelectorAll("[data-provider]").forEach((button) => button.addEventListener("click", async () => {
     const providerName = button.dataset.provider;
-    const providers = { google: () => new firebase.auth.GoogleAuthProvider() };
+    const providers = { google: () => { const provider = new firebase.auth.GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" }); return provider; } };
     setBusy(true);
     setStatus(`Opening ${providerName} sign-in…`);
     try {
       const provider = providers[providerName]();
+      if (window.location.hostname.endsWith("github.io")) {
+        await auth.signInWithRedirect(provider);
+        return;
+      }
       try {
         const result = await auth.signInWithPopup(provider);
         renderUser(result.user);
         setStatus("Signed in.");
       } catch (error) {
-        if (!["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(error.code)) throw error;
+        if (!["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request", "auth/internal-error", "auth/network-request-failed"].includes(error.code)) throw error;
         await auth.signInWithRedirect(provider);
       }
     } catch (error) {
