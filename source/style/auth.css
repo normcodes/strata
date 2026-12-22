@@ -1,4 +1,5 @@
 .account-modal[hidden] { display: none; }
+.account-modal [hidden], .account-modal .password-field[hidden], .account-modal .passwordless-hint[hidden], .account-modal .passwordless-options[hidden], .account-modal .email-otp-panel[hidden], .account-modal .set-password-form[hidden], .account-modal .account-view[hidden] { display: none !important; }
 .account-modal { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 22px; }
 .account-backdrop { position: absolute; inset: 0; background: rgba(4, 9, 6, .68); backdrop-filter: blur(5px); }
 .account-dialog { position: relative; width: min(100%, 430px); max-height: min(720px, calc(100vh - 44px)); overflow: auto; padding: 32px; border: 1px solid #dfe8e1; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 28px 80px rgba(0, 0, 0, .3); }
