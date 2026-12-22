@@ -41,7 +41,16 @@
           <label>Password<input name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
           <button class="account-submit" type="submit">Sign in or create account</button>
         </form>
+        <section class="email-otp-panel" data-email-otp-panel hidden>
+          <strong>Sign in with an email code</strong>
+          <p>We’ll send a one-time code to your email. Resend unlocks after 59 seconds.</p>
+          <label>Email address<input type="email" data-otp-email autocomplete="email" placeholder="you@example.com"></label>
+          <button class="account-submit" type="button" data-send-otp>Send code</button>
+          <label data-otp-code-row hidden>Verification code<input inputmode="numeric" maxlength="6" pattern="[0-9]{6}" data-otp-code autocomplete="one-time-code" placeholder="6-digit code"></label>
+          <div class="otp-actions"><button class="account-submit" type="button" data-verify-otp hidden>Verify code</button><button class="account-switch" type="button" data-resend-otp disabled>Resend code</button></div>
+        </section>
         <button class="account-switch" type="button" data-account-mode>New here? Create an account</button>
+        <button class="account-switch" type="button" data-otp-mode>Use an email verification code instead</button>
       </div>
       <div class="account-view account-view--signed-in" hidden>
         <div class="account-profile-summary"><div class="account-avatar" data-avatar> S </div><div><strong data-user-name>Strata member</strong><span data-user-email></span><button class="account-edit-profile" type="button" data-edit-profile>Edit profile</button></div></div>
@@ -137,6 +146,15 @@
   const status = modal.querySelector(".account-status");
   const title = modal.querySelector("#account-title");
   const emailForm = modal.querySelector("[data-email-form]");
+  const otpPanel = modal.querySelector("[data-email-otp-panel]");
+  const otpEmail = modal.querySelector("[data-otp-email]");
+  const otpCode = modal.querySelector("[data-otp-code]");
+  const otpCodeRow = modal.querySelector("[data-otp-code-row]");
+  const sendOtpButton = modal.querySelector("[data-send-otp]");
+  const verifyOtpButton = modal.querySelector("[data-verify-otp]");
+  const resendOtpButton = modal.querySelector("[data-resend-otp]");
+  const otpStateKey = "strata-email-otp-state-v1";
+  let otpTimer;
   const profileForm = modal.querySelector("[data-profile-form]");
   const editProfileButton = modal.querySelector("[data-edit-profile]");
   const portalTabs = [...modal.querySelectorAll("[data-account-tab]")];
@@ -150,6 +168,18 @@
     status.textContent = message;
     status.classList.toggle("is-error", isError);
   };
+  const readOtpState = () => { try { return JSON.parse(localStorage.getItem(otpStateKey) || "{}"); } catch (error) { return {}; } };
+  const writeOtpState = (state) => localStorage.setItem(otpStateKey, JSON.stringify(state));
+  const renderOtpCooldown = () => {
+    const state = readOtpState();
+    if (state.email) otpEmail.value = state.email;
+    if (state.code) otpCode.value = state.code;
+    const seconds = Math.ceil(Math.max(0, Number(state.resendAt || 0) - Date.now()) / 1000);
+    resendOtpButton.disabled = seconds > 0;
+    resendOtpButton.textContent = seconds > 0 ? `Resend code in ${seconds}s` : "Resend code";
+    if (seconds > 0) { window.clearTimeout(otpTimer); otpTimer = window.setTimeout(renderOtpCooldown, 1000); }
+  };
+  const showOtpPanel = (show) => { otpPanel.hidden = !show; emailForm.hidden = show; modal.querySelector("[data-account-mode]").hidden = show; if (show) { renderOtpCooldown(); otpEmail.focus(); } };
 
   const friendlyError = (error) => {
     const messages = {
@@ -246,6 +276,29 @@
   modal.querySelectorAll("[data-account-close]").forEach((element) => element.addEventListener("click", closeModal));
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !modal.hidden) closeModal(); });
 
+  modal.querySelector("[data-otp-mode]").addEventListener("click", () => { showOtpPanel(true); setStatus(); });
+  sendOtpButton.addEventListener("click", async () => {
+    const email = otpEmail.value.trim().toLowerCase();
+    if (!email || !email.includes("@")) { setStatus("Enter a valid email address first.", true); return; }
+    if (Math.max(0, Number(readOtpState().resendAt || 0) - Date.now()) > 0) { renderOtpCooldown(); return; }
+    if (!supabaseClient) { setStatus("Email codes are unavailable because the email service is not configured.", true); return; }
+    sendOtpButton.disabled = true; setStatus("Sending your verification code…");
+    const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) { sendOtpButton.disabled = false; setStatus(error.message, true); return; }
+    writeOtpState({ email, code: otpCode.value.trim(), resendAt: Date.now() + 59000 });
+    otpCodeRow.hidden = false; verifyOtpButton.hidden = false; sendOtpButton.disabled = false; renderOtpCooldown(); otpCode.focus(); setStatus(`Code sent to ${email}.`);
+  });
+  resendOtpButton.addEventListener("click", () => sendOtpButton.click());
+  otpCode.addEventListener("input", () => { const state = readOtpState(); writeOtpState({ ...state, email: otpEmail.value.trim().toLowerCase(), code: otpCode.value.replace(/\D/g, "").slice(0, 6) }); });
+  verifyOtpButton.addEventListener("click", async () => {
+    const email = otpEmail.value.trim().toLowerCase(); const token = otpCode.value.trim();
+    if (!supabaseClient || !email || !/^\d{6}$/.test(token)) { setStatus("Enter the 6-digit code from your email.", true); return; }
+    verifyOtpButton.disabled = true; setStatus("Verifying code…");
+    const { error } = await supabaseClient.auth.verifyOtp({ email, token, type: "email" });
+    verifyOtpButton.disabled = false;
+    if (error) { setStatus(error.message, true); return; }
+    localStorage.removeItem(otpStateKey); setStatus("Email verified. You can now continue with Google or password sign-in."); showOtpPanel(false);
+  });
   modal.querySelector("[data-account-mode]").addEventListener("click", () => {
     accountMode = accountMode === "signin" ? "signup" : "signin";
     emailForm.querySelector("button").textContent = accountMode === "signin" ? "Sign in or create account" : "Create account";

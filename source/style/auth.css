@@ -21,6 +21,15 @@
 .account-form input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(10, 170, 79, .12); }
 .account-submit { min-height: 42px; margin-top: 3px; border: 0; border-radius: 5px; background: var(--green); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; transition: background .16s ease, transform .16s ease; }
 .account-submit:hover { background: var(--green-hover); transform: translateY(-1px); }
+.email-otp-panel { display: grid; gap: 12px; padding: 15px; border: 1px solid #dce6df; border-radius: 10px; background: #f8fbf8; }
+.email-otp-panel strong { color: #1b271e; font-size: 13px; }
+.email-otp-panel p { margin: -5px 0 2px; color: #718078; font-size: 11px; line-height: 1.4; }
+.email-otp-panel label { display: grid; gap: 6px; color: #516057; font-size: 11px; font-weight: 750; }
+.email-otp-panel input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #d6e1d9; border-radius: 5px; background: #fff; color: #19221c; font-size: 13px; }
+.email-otp-panel .account-submit { width: 100%; }
+.otp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+.otp-actions .account-switch { min-height: 42px; padding: 0 8px; border: 1px solid #dce6df; border-radius: 5px; background: #fff; }
+.otp-actions .account-switch:disabled { color: #9aa79f; cursor: not-allowed; }
 .account-switch, .account-signout { display: block; width: 100%; padding: 12px 0 0; border: 0; background: transparent; color: var(--green-hover); font-size: 11px; font-weight: 750; cursor: pointer; }
 .account-signout { margin-top: 17px; padding: 11px; border: 1px solid #dce6df; border-radius: 5px; color: #5e6b63; }
 .account-status { min-height: 18px; margin: 17px 0 0; color: #4c6554; font-size: 11px; line-height: 1.4; }
