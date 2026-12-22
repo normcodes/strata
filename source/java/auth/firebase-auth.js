@@ -11,6 +11,8 @@
   const accountIcon = document.querySelector(".account-icon");
   if (!accountIcon || !window.firebase) return;
   const basePath = document.body.dataset.basePath || "./";
+  const isAccountPage = document.body.hasAttribute("data-account-page");
+  const isAdminPage = document.body.hasAttribute("data-admin-page");
   const adminEmails = new Set(["norman.chen@cccsphilly.org", "yourlocalbacon000@gmail.com", "youraveragerobloxbaconyt@gmail.com"]);
   const payInPersonKey = "strata-pay-in-person-enabled-v1";
   const supabaseUrl = "https://gsqamxjlhafygzqwsplk.supabase.co";
@@ -30,7 +32,6 @@
     <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="account-title">
       <button class="account-close" type="button" aria-label="Close account dialog" data-account-close><i data-lucide="x" aria-hidden="true"></i></button>
       <div class="account-dialog-header">
-        <p class="account-kicker">Your Strata account</p>
         <h2 id="account-title">Sign in / Create account</h2>
       </div>
       <div class="account-view account-view--signed-out">
@@ -54,12 +55,12 @@
         </section>
       </div>
       <div class="account-view account-view--signed-in" hidden>
-        <div class="account-profile-summary account-profile-summary--email"><div class="account-avatar" data-avatar> S </div><div><strong data-user-email>you@example.com</strong><span>Signed in to Strata</span></div></div>
+        <div class="account-profile-summary account-profile-summary--email"><div class="account-avatar" data-avatar> S </div><div><strong data-user-email>you@example.com</strong><span>Signed in</span></div></div>
         <div class="account-portal-tabs" role="tablist" aria-label="Account portal"><button type="button" class="account-portal-tab is-selected" role="tab" aria-selected="true" data-account-tab="coupons"><i data-lucide="ticket-percent" aria-hidden="true"></i><span>Coupons</span></button><button type="button" class="account-portal-tab" role="tab" aria-selected="false" data-account-tab="gift-cards"><i data-lucide="gift" aria-hidden="true"></i><span>Gift cards</span></button><button type="button" class="account-portal-tab" role="tab" aria-selected="false" data-account-tab="orders"><i data-lucide="package-check" aria-hidden="true"></i><span>Orders</span></button></div>
         <section class="account-portal-panel" data-account-panel="coupons"><strong>Coupons</strong><p>Your available Strata discounts will appear here.</p><button type="button" class="account-portal-action">Add a coupon</button></section>
         <section class="account-portal-panel" data-account-panel="gift-cards" hidden><strong>Gift cards</strong><p>Save and use Strata gift cards from your account.</p><button type="button" class="account-portal-action">Add a gift card</button></section>
         <section class="account-portal-panel" data-account-panel="orders" hidden><strong>Orders</strong><p>Your order history will appear here after Strata orders are enabled.</p></section>
-        <section class="account-settings-panel" data-account-settings hidden><strong>Settings</strong><p>Profile settings are saved to your Firebase account.</p></section>
+        <section class="account-settings-panel" data-account-settings hidden><strong>Settings</strong><p>Update your profile details or sign out from this device.</p></section>
         <form class="account-form" data-profile-form hidden>
           <label>Nickname<input name="displayName" type="text" maxlength="60" autocomplete="nickname" placeholder="How should we call you?"></label>
           <label>Profile picture URL <span class="account-optional">optional</span><input name="photoURL" type="url" autocomplete="url" placeholder="https://…"></label>
@@ -82,7 +83,7 @@
   window.lucide?.createIcons();
 
   const adminModal = document.createElement("div");
-  adminModal.className = "admin-modal";
+  adminModal.className = `admin-modal${isAdminPage ? " admin-page-modal" : ""}`;
   adminModal.hidden = true;
   adminModal.innerHTML = `<div class="admin-backdrop" data-admin-close></div><section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="account-close" type="button" aria-label="Close admin controls" data-admin-close><i data-lucide="x" aria-hidden="true"></i></button><div class="admin-header"><div><p class="account-kicker">Strata admin</p><h2 id="admin-title">Store workspace</h2><p class="admin-description">Manage customers, paid status, and in-person production orders from one place.</p></div><span class="admin-live-dot">Live</span></div><div class="admin-tabs" role="tablist" aria-label="Admin sections"><button class="admin-tab is-selected" type="button" role="tab" aria-selected="true" data-admin-tab="users"><i data-lucide="users" aria-hidden="true"></i><span>Users</span></button><button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-tab="orders"><i data-lucide="shopping-bag" aria-hidden="true"></i><span>Orders</span></button><button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-tab="inside-orders"><i data-lucide="package-plus" aria-hidden="true"></i><span>Inside orders</span></button></div><section class="admin-panel" data-admin-panel="users"><div class="admin-panel-heading"><div><strong>Customers</strong><small>Account status and access</small></div><button type="button" class="admin-refresh" data-admin-refresh><i data-lucide="refresh-cw" aria-hidden="true"></i> Refresh</button></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Email</th><th>Status</th><th>Joined</th></tr></thead><tbody data-admin-users><tr><td colspan="3">Loading users…</td></tr></tbody></table></div><div class="admin-account-controls"><h3>Update account access</h3><div class="admin-form-grid"><label>Email address<input type="email" data-admin-account-email placeholder="customer@example.com"></label><label>Ban days<input type="number" min="1" step="1" data-admin-ban-days value="7"></label></div><label>Reason<textarea data-admin-account-reason placeholder="Why is this account being restricted?"></textarea><div class="admin-action-row"><button type="button" data-account-action="active">Unban</button><button type="button" data-account-action="banned">Ban</button><button type="button" data-account-action="terminated">Terminate</button><button type="button" data-account-action="active" data-account-label="unterminate">Unterminate</button></div></div></section><section class="admin-panel" data-admin-panel="orders" hidden><div class="admin-panel-heading"><div><strong>Orders</strong><small>Filter payment state and fulfillment</small></div><label class="admin-filter"><input type="checkbox" data-paid-filter> Paid in person only</label></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th></tr></thead><tbody data-admin-orders><tr><td colspan="5">Loading orders…</td></tr></tbody></table></div></section><section class="admin-panel" data-admin-panel="inside-orders" hidden><div class="admin-panel-heading"><div><strong>Inside orders</strong><small>Manually record local or production jobs</small></div></div><form class="admin-inside-form" data-inside-order-form><div class="admin-form-grid"><label>Customer<input name="customer" required placeholder="Name or email"></label><label>Color<input name="color" required placeholder="Matte black"></label><label>Item<input name="item" required placeholder="Part name"></label><label>Quantity<input name="quantity" type="number" min="1" value="1" required></label></div><div class="admin-form-grid"><label>Payment<select name="payment"><option value="paid-in-person">Paid in person</option><option value="unpaid">Not paid</option></select></label><label>Notes<input name="notes" placeholder="Size, finish, delivery notes"></label></div><button class="admin-primary-button" type="submit"><i data-lucide="plus" aria-hidden="true"></i> Add inside order</button></form><div class="inside-order-list" data-admin-inside-orders><p class="admin-empty">No inside orders recorded yet.</p></div></section><section class="admin-settings-strip"><label class="admin-toggle"><span><strong>Pay in person</strong><small>Show this option in checkout</small></span><input type="checkbox" data-pay-in-person-toggle></label></section><p class="admin-status" data-admin-status role="status"></p></section>`;
   document.body.append(adminModal);
@@ -124,7 +125,7 @@
     renderRows(adminOrders, filtered, [(row) => row.id || "—", "customer_email", "item_summary", (row) => row.payment_method === "paid-in-person" ? "Paid in person" : (row.payment_method || "Unpaid"), (row) => row.status || "New"], ordersError ? "Orders table is not available yet" : "No matching orders");
   };
   const closeAdmin = () => { adminModal.hidden = true; };
-  adminIcon.addEventListener("click", () => { renderAdminSetting(); loadAdminData(); adminModal.hidden = false; adminToggle.focus(); });
+  adminIcon.addEventListener("click", () => { if (!isAdminPage) { window.location.assign(`${basePath}admin/`); return; } renderAdminSetting(); loadAdminData(); adminModal.hidden = false; adminToggle.focus(); });
   adminModal.querySelectorAll("[data-admin-close]").forEach((element) => element.addEventListener("click", closeAdmin));
   adminModal.querySelectorAll("[data-admin-tab]").forEach((tab) => tab.addEventListener("click", () => { adminModal.querySelectorAll("[data-admin-tab]").forEach((other) => { const active = other === tab; other.classList.toggle("is-selected", active); other.setAttribute("aria-selected", String(active)); }); adminModal.querySelectorAll("[data-admin-panel]").forEach((panel) => { panel.hidden = panel.dataset.adminPanel !== tab.dataset.adminTab; }); }));
   adminModal.querySelector("[data-admin-refresh]")?.addEventListener("click", loadAdminData);
@@ -171,6 +172,27 @@
   const settingsPanel = modal.querySelector("[data-account-settings]");
   let accountMode = "signin";
   let currentUser = null;
+  const accountPageSignedOut = document.querySelector("[data-account-page-signed-out]");
+  const accountPageSignedIn = document.querySelector("[data-account-page-signed-in]");
+  const accountPageEmail = document.querySelector("[data-account-page-email]");
+  const accountPageAvatar = document.querySelector("[data-account-page-avatar]");
+  const accountPageTitle = document.querySelector("[data-account-page-title]");
+  const accountPageIntro = document.querySelector("[data-account-page-intro]");
+  const accountPageSignInButtons = [...document.querySelectorAll("[data-account-page-signin]")];
+  const syncAccountPage = (user) => {
+    if (!isAccountPage) return;
+    accountPageSignedOut.hidden = Boolean(user);
+    accountPageSignedIn.hidden = !user;
+    accountPageTitle.textContent = user ? "Account" : "Sign in to continue";
+    accountPageIntro.textContent = user ? "Manage your orders, saved details, and account preferences." : "Access your orders, saved details, coupons, and profile settings.";
+    accountPageSignInButtons.forEach((control) => { control.hidden = Boolean(user); });
+    if (user) {
+      accountPageEmail.textContent = user.email || "Anonymous guest";
+      accountPageAvatar.innerHTML = safePhotoURL(user.photoURL) ? `<img src="${safePhotoURL(user.photoURL)}" alt="">` : initials(user);
+    }
+  };
+  const routeToAccount = () => { if (!isAccountPage) window.location.assign(`${basePath}account/`); else closeModal(); };
+  const completeInteractiveSignIn = (user) => { renderUser(user); routeToAccount(); };
 
   const setStatus = (message = "", isError = false) => {
     status.textContent = message;
@@ -252,6 +274,7 @@
   const renderUser = (user) => {
     currentUser = user;
     updateAccountIcon(user);
+    syncAccountPage(user);
     signedOutView.hidden = Boolean(user);
     signedInView.hidden = !user;
     if (!user) { emailForm.hidden = false; passwordlessOptions.hidden = true; otpPanel.hidden = true; passwordField.hidden = true; passwordlessHint.hidden = true; }
@@ -295,7 +318,14 @@
     if (settingsPanel) settingsPanel.hidden = true;
   };
 
-  accountIcon.addEventListener("click", (event) => { event.preventDefault(); openModal(); });
+  accountIcon.addEventListener("click", (event) => { event.preventDefault(); if (isAccountPage && currentUser) return; if (!isAccountPage && currentUser) { routeToAccount(); return; } openModal(); });
+  accountPageSignInButtons.forEach((control) => control.addEventListener("click", openModal));
+  document.querySelectorAll("[data-account-page-edit]").forEach((control) => control.addEventListener("click", () => { openModal(); editProfileButton?.click(); }));
+  document.querySelectorAll("[data-account-page-signout]").forEach((control) => control.addEventListener("click", () => modal.querySelector("[data-signout]")?.click()));
+  document.querySelectorAll("[data-account-page-tab]").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll("[data-account-page-tab]").forEach((other) => other.classList.toggle("is-selected", other === tab));
+    document.querySelectorAll("[data-account-page-panel]").forEach((panel) => { panel.hidden = panel.dataset.accountPagePanel !== tab.dataset.accountPageTab; });
+  }));
   modal.querySelectorAll("[data-account-close]").forEach((element) => element.addEventListener("click", closeModal));
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !modal.hidden) closeModal(); });
 
@@ -313,7 +343,7 @@
     const { error } = await supabaseClient.auth.verifyOtp({ email, token, type: "email" });
     verifyOtpButton.disabled = false;
     if (error) { setStatus(error.message, true); return; }
-    localStorage.removeItem(otpStateKey); const otpUser = { email, displayName: "", photoURL: "", isOtpUser: true }; if (!(await enforceAccountStatus(otpUser))) return; renderUser(otpUser); setStatus("Email verified. You are signed in passwordlessly."); setPasswordForm.hidden = false; setPasswordForm.elements.password.focus();
+    localStorage.removeItem(otpStateKey); const otpUser = { email, displayName: "", photoURL: "", isOtpUser: true }; if (!(await enforceAccountStatus(otpUser))) return; completeInteractiveSignIn(otpUser); setStatus("Email verified. You are signed in passwordlessly."); setPasswordForm.hidden = false; setPasswordForm.elements.password.focus();
   });
   setPasswordForm.addEventListener("submit", async (event) => { event.preventDefault(); const password = setPasswordForm.elements.password.value; if (!supabaseClient || password.length < 6) { setStatus("Use at least 6 characters for your password.", true); return; } const { error } = await supabaseClient.auth.updateUser({ password }); if (error) { setStatus(error.message, true); return; } setPasswordForm.hidden = true; setStatus("Password saved. You can use it for later email sign-ins."); });
   const resetEmailEntry = () => { passwordlessOptions.hidden = true; emailForm.hidden = false; };
@@ -366,8 +396,9 @@
         return;
       }
       if (!result.user.displayName) {
-        title.textContent = "Finish your Strata profile";
+        title.textContent = "Finish your profile";
       }
+      completeInteractiveSignIn(result.user);
       setStatus("Signed in.");
     } catch (error) {
       setStatus(friendlyError(error), true);
@@ -378,7 +409,7 @@
 
   let authBootstrapPending = true;
   auth.getRedirectResult().then(async (result) => {
-    if (result?.user) { renderUser(result.user); openModal(); setStatus("Signed in with Google."); }
+    if (result?.user) { completeInteractiveSignIn(result.user); setStatus("Signed in with Google."); }
   }).catch((error) => {
     console.error("Strata Firebase redirect sign-in:", error);
     openModal();
@@ -394,8 +425,7 @@
       const provider = providers[providerName]();
       try {
         const result = await auth.signInWithPopup(provider);
-        renderUser(result.user);
-        openModal();
+        completeInteractiveSignIn(result.user);
         setStatus("Signed in with Google.");
       } catch (error) {
         if (!["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(error.code)) throw error;
@@ -454,5 +484,6 @@
     if (!user && authBootstrapPending) return;
     if (user && !(await enforceAccountStatus(user))) return;
     renderUser(user);
+    if (isAdminPage && user?.email && adminEmails.has(user.email.toLowerCase())) { renderAdminSetting(); loadAdminData(); adminModal.hidden = false; }
   });
 })();

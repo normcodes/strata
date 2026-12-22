@@ -138,3 +138,12 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { width: 
   .payment-tab { min-height: 58px; grid-template-columns: 24px 1fr; justify-items: start; gap: 10px; padding: 10px 14px; text-align: left; }
   .payment-field-row { grid-template-columns: 1fr; }
 }
+
+body.theme-dark .cart-dialog { background: #1b1d1e; color: #e7e9e8; }
+body.theme-dark .cart-dialog-header, body.theme-dark .cart-dialog-footer, body.theme-dark .cart-line { border-color: #34383a; }
+body.theme-dark .cart-dialog h2, body.theme-dark .cart-line-body strong, body.theme-dark .cart-line-price { color: #f0f1f0; }
+body.theme-dark .cart-close { background: #2a2d2e; color: #e0e3e1; }
+body.theme-dark .cart-empty, body.theme-dark .cart-line-body > span, body.theme-dark .cart-note { color: #aeb4b0; }
+body.theme-dark .cart-line img { background: #2a2d2e; }
+body.theme-dark .cart-line-controls button { border-color: #454a4b; background: #121415; color: #d4d9d6; }
+body.theme-dark .cart-line-controls span { color: #c7cdca; }
