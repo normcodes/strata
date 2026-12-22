@@ -27,6 +27,10 @@
 .email-otp-panel label { display: grid; gap: 6px; color: #516057; font-size: 11px; font-weight: 750; }
 .email-otp-panel input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #d6e1d9; border-radius: 5px; background: #fff; color: #19221c; font-size: 13px; }
 .email-otp-panel .account-submit { width: 100%; }
+.passwordless-link { margin: -4px 0 0; padding: 0; text-align: left; }
+.set-password-form { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid #dce6df; }
+.set-password-form label { display: grid; gap: 6px; color: #516057; font-size: 11px; font-weight: 750; }
+.set-password-form input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #d6e1d9; border-radius: 5px; background: #fff; color: #19221c; font-size: 13px; }
 .otp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
 .otp-actions .account-switch { min-height: 42px; padding: 0 8px; border: 1px solid #dce6df; border-radius: 5px; background: #fff; }
 .otp-actions .account-switch:disabled { color: #9aa79f; cursor: not-allowed; }

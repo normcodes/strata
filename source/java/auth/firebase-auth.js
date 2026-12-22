@@ -39,6 +39,7 @@
         <form class="account-form" data-email-form>
           <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
           <label>Password<input name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
+          <button class="account-switch passwordless-link" type="button" data-passwordless-mode>Use passwordless sign-in instead</button>
           <button class="account-submit" type="submit">Sign in or create account</button>
         </form>
         <section class="email-otp-panel" data-email-otp-panel hidden>
@@ -48,6 +49,7 @@
           <button class="account-submit" type="button" data-send-otp>Send code</button>
           <label data-otp-code-row hidden>Verification code<input inputmode="numeric" maxlength="6" pattern="[0-9]{6}" data-otp-code autocomplete="one-time-code" placeholder="6-digit code"></label>
           <div class="otp-actions"><button class="account-submit" type="button" data-verify-otp hidden>Verify code</button><button class="account-switch" type="button" data-resend-otp disabled>Resend code</button></div>
+          <form class="set-password-form" data-set-password-form hidden><label>Set a password for later<input type="password" name="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required></label><button class="account-submit" type="submit">Save password</button></form>
         </section>
         <button class="account-switch" type="button" data-account-mode>New here? Create an account</button>
         <button class="account-switch" type="button" data-otp-mode>Use an email verification code instead</button>
@@ -153,6 +155,8 @@
   const sendOtpButton = modal.querySelector("[data-send-otp]");
   const verifyOtpButton = modal.querySelector("[data-verify-otp]");
   const resendOtpButton = modal.querySelector("[data-resend-otp]");
+  const passwordlessButton = modal.querySelector("[data-passwordless-mode]");
+  const setPasswordForm = modal.querySelector("[data-set-password-form]");
   const otpStateKey = "strata-email-otp-state-v1";
   let otpTimer;
   const profileForm = modal.querySelector("[data-profile-form]");
@@ -175,11 +179,25 @@
     if (state.email) otpEmail.value = state.email;
     if (state.code) otpCode.value = state.code;
     const seconds = Math.ceil(Math.max(0, Number(state.resendAt || 0) - Date.now()) / 1000);
+    const activeCode = Number(state.expiresAt || 0) > Date.now();
     resendOtpButton.disabled = seconds > 0;
-    resendOtpButton.textContent = seconds > 0 ? `Resend code in ${seconds}s` : "Resend code";
+    resendOtpButton.textContent = seconds > 0 ? `Resend code in ${seconds}s` : activeCode ? "Resend code" : "Send new code";
     if (seconds > 0) { window.clearTimeout(otpTimer); otpTimer = window.setTimeout(renderOtpCooldown, 1000); }
   };
   const showOtpPanel = (show) => { otpPanel.hidden = !show; emailForm.hidden = show; modal.querySelector("[data-account-mode]").hidden = show; if (show) { renderOtpCooldown(); otpEmail.focus(); } };
+  const sendOtp = async (forceResend = false) => {
+    const email = otpEmail.value.trim().toLowerCase();
+    if (!email || !email.includes("@")) { setStatus("Enter a valid email address first.", true); return; }
+    const state = readOtpState();
+    if (!forceResend && state.email === email && Number(state.expiresAt || 0) > Date.now()) { otpCodeRow.hidden = false; verifyOtpButton.hidden = false; renderOtpCooldown(); setStatus("Your existing code is still active. Check your email or enter the saved code."); otpCode.focus(); return; }
+    if (forceResend && Math.max(0, Number(state.resendAt || 0) - Date.now()) > 0) { renderOtpCooldown(); return; }
+    if (!supabaseClient) { setStatus("Email codes are unavailable because the email service is not configured.", true); return; }
+    sendOtpButton.disabled = true; setStatus("Sending your verification code…");
+    const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) { sendOtpButton.disabled = false; setStatus(error.message, true); return; }
+    writeOtpState({ email, code: otpCode.value.trim(), resendAt: Date.now() + 59000, expiresAt: Date.now() + 300000 });
+    otpCodeRow.hidden = false; verifyOtpButton.hidden = false; sendOtpButton.disabled = false; renderOtpCooldown(); otpCode.focus(); setStatus(`Code sent to ${email}. It stays active for 5 minutes unless you resend.`);
+  };
 
   const friendlyError = (error) => {
     const messages = {
@@ -277,18 +295,9 @@
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !modal.hidden) closeModal(); });
 
   modal.querySelector("[data-otp-mode]").addEventListener("click", () => { showOtpPanel(true); setStatus(); });
-  sendOtpButton.addEventListener("click", async () => {
-    const email = otpEmail.value.trim().toLowerCase();
-    if (!email || !email.includes("@")) { setStatus("Enter a valid email address first.", true); return; }
-    if (Math.max(0, Number(readOtpState().resendAt || 0) - Date.now()) > 0) { renderOtpCooldown(); return; }
-    if (!supabaseClient) { setStatus("Email codes are unavailable because the email service is not configured.", true); return; }
-    sendOtpButton.disabled = true; setStatus("Sending your verification code…");
-    const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-    if (error) { sendOtpButton.disabled = false; setStatus(error.message, true); return; }
-    writeOtpState({ email, code: otpCode.value.trim(), resendAt: Date.now() + 59000 });
-    otpCodeRow.hidden = false; verifyOtpButton.hidden = false; sendOtpButton.disabled = false; renderOtpCooldown(); otpCode.focus(); setStatus(`Code sent to ${email}.`);
-  });
-  resendOtpButton.addEventListener("click", () => sendOtpButton.click());
+  passwordlessButton.addEventListener("click", () => { otpEmail.value = emailForm.elements.email.value.trim(); showOtpPanel(true); sendOtp(false); });
+  sendOtpButton.addEventListener("click", () => sendOtp(false));
+  resendOtpButton.addEventListener("click", () => sendOtp(true));
   otpCode.addEventListener("input", () => { const state = readOtpState(); writeOtpState({ ...state, email: otpEmail.value.trim().toLowerCase(), code: otpCode.value.replace(/\D/g, "").slice(0, 6) }); });
   verifyOtpButton.addEventListener("click", async () => {
     const email = otpEmail.value.trim().toLowerCase(); const token = otpCode.value.trim();
@@ -297,8 +306,9 @@
     const { error } = await supabaseClient.auth.verifyOtp({ email, token, type: "email" });
     verifyOtpButton.disabled = false;
     if (error) { setStatus(error.message, true); return; }
-    localStorage.removeItem(otpStateKey); setStatus("Email verified. You can now continue with Google or password sign-in."); showOtpPanel(false);
+    localStorage.removeItem(otpStateKey); setStatus("Email verified. You are signed in passwordlessly."); setPasswordForm.hidden = false; setPasswordForm.elements.password.focus();
   });
+  setPasswordForm.addEventListener("submit", async (event) => { event.preventDefault(); const password = setPasswordForm.elements.password.value; if (!supabaseClient || password.length < 6) { setStatus("Use at least 6 characters for your password.", true); return; } const { error } = await supabaseClient.auth.updateUser({ password }); if (error) { setStatus(error.message, true); return; } setPasswordForm.hidden = true; setStatus("Password saved. You can use it for later email sign-ins."); });
   modal.querySelector("[data-account-mode]").addEventListener("click", () => {
     accountMode = accountMode === "signin" ? "signup" : "signin";
     emailForm.querySelector("button").textContent = accountMode === "signin" ? "Sign in or create account" : "Create account";
