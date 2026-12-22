@@ -179,6 +179,12 @@
   const accountPageTitle = document.querySelector("[data-account-page-title]");
   const accountPageIntro = document.querySelector("[data-account-page-intro]");
   const accountPageSignInButtons = [...document.querySelectorAll("[data-account-page-signin]")];
+  const pageProfileForm = document.querySelector("[data-page-profile-form]");
+  const pageVerifyEmail = document.querySelector("[data-page-verify-email]");
+  const pageResetPassword = document.querySelector("[data-page-reset-password]");
+  const pageAddPasskey = document.querySelector("[data-page-add-passkey]");
+  const pageEmailStatus = document.querySelector("[data-page-email-status]");
+  const pagePasskeyStatus = document.querySelector("[data-page-passkey-status]");
   const syncAccountPage = (user) => {
     if (!isAccountPage) return;
     accountPageSignedOut.hidden = Boolean(user);
@@ -189,6 +195,8 @@
     if (user) {
       accountPageEmail.textContent = user.email || "Anonymous guest";
       accountPageAvatar.innerHTML = safePhotoURL(user.photoURL) ? `<img src="${safePhotoURL(user.photoURL)}" alt="">` : initials(user);
+      if (pageProfileForm) pageProfileForm.elements.displayName.value = user.displayName || "";
+      if (pageEmailStatus) pageEmailStatus.textContent = user.isOtpUser ? "Verified with email code" : user.emailVerified ? "Verified" : "Not verified";
     }
   };
   const routeToAccount = () => { if (!isAccountPage) window.location.assign(`${basePath}account/`); else closeModal(); };
@@ -198,6 +206,33 @@
     status.textContent = message;
     status.classList.toggle("is-error", isError);
   };
+  const sendVerificationEmail = async () => {
+    if (!currentUser || currentUser.isOtpUser) { setStatus("This email was verified with an email code.", true); return; }
+    try { await currentUser.sendEmailVerification(); setStatus("Verification email sent."); } catch (error) { setStatus(friendlyError(error), true); }
+  };
+  const sendPasswordResetEmail = async () => {
+    if (!currentUser?.email || currentUser.isOtpUser) { setStatus("Password reset is unavailable for this sign-in method.", true); return; }
+    try { await auth.sendPasswordResetEmail(currentUser.email); setStatus(`Password reset email sent to ${currentUser.email}.`); } catch (error) { setStatus(friendlyError(error), true); }
+  };
+  const addPasskey = async () => {
+    if (!currentUser?.email || currentUser.isOtpUser) { if (pagePasskeyStatus) pagePasskeyStatus.textContent = "Passkeys require a Firebase email or Google account."; return; }
+    if (!window.PublicKeyCredential || !navigator.credentials?.create) { if (pagePasskeyStatus) pagePasskeyStatus.textContent = "Passkeys are not supported in this browser."; return; }
+    try {
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const userId = crypto.getRandomValues(new Uint8Array(16));
+      const credential = await navigator.credentials.create({ publicKey: { challenge, rp: { name: "Account", id: window.location.hostname }, user: { id: userId, name: currentUser.email, displayName: currentUser.displayName || currentUser.email }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" }, timeout: 60000, attestation: "none" } });
+      localStorage.setItem("strata-passkey-added", "true");
+      if (pagePasskeyStatus) pagePasskeyStatus.textContent = credential ? "Passkey added to this browser." : "Passkey setup was cancelled.";
+    } catch (error) { if (pagePasskeyStatus) pagePasskeyStatus.textContent = error.name === "NotAllowedError" ? "Passkey setup was cancelled." : "Passkey setup could not finish."; }
+  };
+  pageProfileForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentUser || currentUser.isOtpUser) { setStatus("Profile names are unavailable for this sign-in method.", true); return; }
+    try { await currentUser.updateProfile({ displayName: pageProfileForm.elements.displayName.value.trim() || null }); renderUser(auth.currentUser); setStatus("Name saved."); } catch (error) { setStatus(friendlyError(error), true); }
+  });
+  pageVerifyEmail?.addEventListener("click", sendVerificationEmail);
+  pageResetPassword?.addEventListener("click", sendPasswordResetEmail);
+  pageAddPasskey?.addEventListener("click", addPasskey);
   const readOtpState = () => { try { return JSON.parse(localStorage.getItem(otpStateKey) || "{}"); } catch (error) { return {}; } };
   const writeOtpState = (state) => localStorage.setItem(otpStateKey, JSON.stringify(state));
   const renderOtpCooldown = () => {

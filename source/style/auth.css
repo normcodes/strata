@@ -232,3 +232,17 @@ body.theme-dark .email-otp-panel, body.theme-dark .passwordless-options, body.th
 body.theme-dark .auth-option-button, body.theme-dark .otp-actions .account-switch, body.theme-dark .account-settings-button { border-color: #454a4b; background: #1b1d1e; color: #d4d9d6; }
 body.theme-dark .account-close { background: #2a2d2e; color: #e0e3e1; }
 body.theme-dark .admin-page-modal .admin-dialog { max-width: 1180px; }
+
+.account-settings-page-panel { display: grid; gap: 20px; }
+.account-page-settings-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; max-width: 650px; }
+.account-page-settings-form label { display: grid; gap: 8px; color: #516057; font-size: 11px; font-weight: 800; }
+.account-page-settings-form input { min-height: 44px; padding: 0 12px; border: 1px solid #d6e1d9; border-radius: 9px; background: #fff; color: #19221c; font-size: 13px; }
+.account-setting-actions { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 17px; border-top: 1px solid #e4e9e5; }
+.account-setting-actions > div { display: grid; gap: 5px; }
+.account-setting-actions strong { color: #253229; font-size: 12px; }
+.account-setting-actions span { max-width: 560px; color: #718078; font-size: 11px; line-height: 1.45; }
+body.theme-dark .account-page-settings-form label, body.theme-dark .account-setting-actions strong { color: #d9ddda; }
+body.theme-dark .account-page-settings-form input { border-color: #454a4b; background: #121415; color: #f0f1f0; }
+body.theme-dark .account-setting-actions { border-color: #34383a; }
+body.theme-dark .account-setting-actions span { color: #aeb4b0; }
+@media (max-width: 600px) { .account-page-settings-form { grid-template-columns: 1fr; } .account-page-settings-form .account-submit { width: max-content; padding: 0 18px; } .account-setting-actions { align-items: flex-start; flex-direction: column; } }
