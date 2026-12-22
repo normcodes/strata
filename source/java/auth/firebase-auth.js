@@ -10,7 +10,7 @@
 
   const accountIcon = document.querySelector(".account-icon");
   if (!accountIcon || !window.firebase) return;
-  const adminEmails = new Set(["yourlocalbacon000@gmail.com", "youraveragerobloxbaconof@gmail.com", "norman.chen@cccsphilly.org"]);
+  const adminEmails = new Set(["norman.chen@cccsphilly.org", "yourlocalbacon000@gmail.com", "youraveragerobloxbaconyt@gmail.com"]);
   const payInPersonKey = "strata-pay-in-person-enabled-v1";
   const supabaseUrl = "https://gsqamxjlhafygzqwsplk.supabase.co";
   const supabaseAnonKey = "sb_publishable_AQcAMkTblQszfhqihB7hhw_KOGJTTAW";
