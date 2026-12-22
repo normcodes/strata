@@ -34,14 +34,14 @@
         <p class="account-subtitle">Save your details and keep your account ready for future orders.</p>
       </div>
       <div class="account-view account-view--signed-out">
-        <button class="auth-provider auth-provider--google" type="button" data-provider="google" aria-label="Continue with Google"><img class="google-mark" src="./assets/images/google-g.svg" alt=""><span>Continue with Google</span></button>
-        <div class="auth-divider"><span>or</span></div>
         <form class="account-form" data-email-form>
           <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
           <label class="password-field" data-password-field hidden>Password<input name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
           <p class="passwordless-hint" data-passwordless-hint hidden>Don't want to use a password? <button class="inline-link" type="button" data-passwordless-mode>Use passwordless sign-in</button></p>
           <button class="account-submit" type="submit">Continue with email</button>
         </form>
+        <div class="auth-divider"><span>or</span></div>
+        <button class="auth-provider auth-provider--google" type="button" data-provider="google" aria-label="Continue with Google"><img class="google-mark" src="./assets/images/google-g.svg" alt=""><span>Continue with Google</span></button>
         <section class="passwordless-options" data-passwordless-options hidden><strong>Choose passwordless sign-in</strong><button class="auth-option-button" type="button" data-email-code-mode><i data-lucide="mail" aria-hidden="true"></i><span><b>Email code</b><small>Send a verification code</small></span></button><button class="auth-option-button" type="button" data-passkey-mode><i data-lucide="key-round" aria-hidden="true"></i><span><b>Passkey</b><small>Use a device or hardware passkey</small></span></button></section>
         <section class="email-otp-panel" data-email-otp-panel hidden>
           <strong>Sign in with an email code</strong>
@@ -342,7 +342,8 @@
     if (settingsPanel) settingsPanel.hidden = !settingsPanel.hidden;
   });
 
-  emailForm.elements.email.addEventListener("input", () => { const hasEmail = emailForm.elements.email.value.trim().includes("@"); passwordField.hidden = !hasEmail; passwordlessHint.hidden = !hasEmail; emailForm.elements.password.required = hasEmail; });
+  emailForm.elements.email.addEventListener("input", () => { passwordField.hidden = true; passwordlessHint.hidden = true; emailForm.elements.password.required = false; });
+  emailForm.elements.email.addEventListener("keydown", (event) => { if (event.key !== "Enter") return; event.preventDefault(); const hasEmail = emailForm.elements.email.value.trim().includes("@"); if (!hasEmail) { setStatus("Enter a valid email address first.", true); return; } passwordField.hidden = false; passwordlessHint.hidden = false; emailForm.elements.password.required = true; emailForm.elements.password.focus(); });
   emailForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     setBusy(true);

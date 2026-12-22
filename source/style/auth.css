@@ -6,6 +6,8 @@
 .account-dialog::-webkit-scrollbar, .admin-dialog::-webkit-scrollbar, .admin-table-wrap::-webkit-scrollbar, .cart-dialog::-webkit-scrollbar { width: 8px; height: 8px; }
 .account-dialog::-webkit-scrollbar-track, .admin-dialog::-webkit-scrollbar-track, .admin-table-wrap::-webkit-scrollbar-track, .cart-dialog::-webkit-scrollbar-track { background: transparent; }
 .account-dialog::-webkit-scrollbar-thumb, .admin-dialog::-webkit-scrollbar-thumb, .admin-table-wrap::-webkit-scrollbar-thumb, .cart-dialog::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: #a9b9ad; background-clip: padding-box; }
+.account-dialog, .admin-dialog, .admin-table-wrap, .cart-dialog { scrollbar-width: none; }
+.account-dialog::-webkit-scrollbar, .admin-dialog::-webkit-scrollbar, .admin-table-wrap::-webkit-scrollbar, .cart-dialog::-webkit-scrollbar { display: none; }
 .account-close { position: absolute; top: 12px; right: 14px; display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #f0f4f1; color: #4b5a50; font-size: 23px; line-height: 1; cursor: pointer; }
 .account-close svg { width: 16px; height: 16px; stroke-width: 2; }
 .account-close:hover { background: #e2ebe4; }
