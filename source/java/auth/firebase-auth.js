@@ -259,6 +259,7 @@
       modal.querySelector("[data-user-name]").textContent = user.displayName || "Strata member";
       modal.querySelector("[data-user-email]").textContent = user.email || "Anonymous guest";
       modal.querySelector("[data-avatar]").innerHTML = safePhotoURL(user.photoURL) ? `<img src="${safePhotoURL(user.photoURL)}" alt="">` : initials(user);
+      editProfileButton.hidden = Boolean(user.isOtpUser);
       profileForm.elements.displayName.value = user.displayName || "";
       profileForm.elements.photoURL.value = user.photoURL || "";
     }
@@ -306,7 +307,7 @@
     const { error } = await supabaseClient.auth.verifyOtp({ email, token, type: "email" });
     verifyOtpButton.disabled = false;
     if (error) { setStatus(error.message, true); return; }
-    localStorage.removeItem(otpStateKey); setStatus("Email verified. You are signed in passwordlessly."); setPasswordForm.hidden = false; setPasswordForm.elements.password.focus();
+    localStorage.removeItem(otpStateKey); const otpUser = { email, displayName: "", photoURL: "", isOtpUser: true }; if (!(await enforceAccountStatus(otpUser))) return; renderUser(otpUser); setStatus("Email verified. You are signed in passwordlessly."); setPasswordForm.hidden = false; setPasswordForm.elements.password.focus();
   });
   setPasswordForm.addEventListener("submit", async (event) => { event.preventDefault(); const password = setPasswordForm.elements.password.value; if (!supabaseClient || password.length < 6) { setStatus("Use at least 6 characters for your password.", true); return; } const { error } = await supabaseClient.auth.updateUser({ password }); if (error) { setStatus(error.message, true); return; } setPasswordForm.hidden = true; setStatus("Password saved. You can use it for later email sign-ins."); });
   modal.querySelector("[data-account-mode]").addEventListener("click", () => {
@@ -433,7 +434,9 @@
   });
 
   modal.querySelector("[data-signout]").addEventListener("click", async () => {
-    await auth.signOut();
+    if (currentUser?.isOtpUser) await supabaseClient?.auth.signOut();
+    else await auth.signOut();
+    renderUser(null);
     setStatus("Signed out.");
   });
 
