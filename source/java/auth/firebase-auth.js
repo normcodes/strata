@@ -34,14 +34,15 @@
         <p class="account-subtitle">Save your details and keep your account ready for future orders.</p>
       </div>
       <div class="account-view account-view--signed-out">
-        <button class="auth-provider auth-provider--google" type="button" data-provider="google"><img class="google-mark" src="./assets/images/google-g.svg" alt=""><span>Continue with Google</span></button>
-        <div class="auth-divider"><span>or use email</span></div>
+        <button class="auth-provider auth-provider--google" type="button" data-provider="google" aria-label="Continue with Google"><img class="google-mark" src="./assets/images/google-g.svg" alt=""><span>Continue with Google</span></button>
+        <div class="auth-divider"><span>or</span></div>
         <form class="account-form" data-email-form>
           <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-          <label>Password<input name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
-          <button class="account-switch passwordless-link" type="button" data-passwordless-mode>Use passwordless sign-in instead</button>
-          <button class="account-submit" type="submit">Sign in or create account</button>
+          <label class="password-field" data-password-field hidden>Password<input name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
+          <p class="passwordless-hint" data-passwordless-hint hidden>Don't want to use a password? <button class="inline-link" type="button" data-passwordless-mode>Use passwordless sign-in</button></p>
+          <button class="account-submit" type="submit">Continue with email</button>
         </form>
+        <section class="passwordless-options" data-passwordless-options hidden><strong>Choose passwordless sign-in</strong><button class="auth-option-button" type="button" data-email-code-mode><i data-lucide="mail" aria-hidden="true"></i><span><b>Email code</b><small>Send a verification code</small></span></button><button class="auth-option-button" type="button" data-passkey-mode><i data-lucide="key-round" aria-hidden="true"></i><span><b>Passkey</b><small>Use a device or hardware passkey</small></span></button></section>
         <section class="email-otp-panel" data-email-otp-panel hidden>
           <strong>Sign in with an email code</strong>
           <p>We’ll send a one-time code to your email. Resend unlocks after 59 seconds.</p>
@@ -52,10 +53,9 @@
           <form class="set-password-form" data-set-password-form hidden><label>Set a password for later<input type="password" name="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required></label><button class="account-submit" type="submit">Save password</button></form>
         </section>
         <button class="account-switch" type="button" data-account-mode>New here? Create an account</button>
-        <button class="account-switch" type="button" data-otp-mode>Use an email verification code instead</button>
       </div>
       <div class="account-view account-view--signed-in" hidden>
-        <div class="account-profile-summary"><div class="account-avatar" data-avatar> S </div><div><strong data-user-name>Strata member</strong><span data-user-email></span><button class="account-edit-profile" type="button" data-edit-profile>Edit profile</button></div></div>
+        <div class="account-profile-summary account-profile-summary--email"><div class="account-avatar" data-avatar> S </div><div><strong data-user-email>you@example.com</strong><span>Signed in to Strata</span></div></div>
         <div class="account-portal-tabs" role="tablist" aria-label="Account portal"><button type="button" class="account-portal-tab is-selected" role="tab" aria-selected="true" data-account-tab="coupons"><i data-lucide="ticket-percent" aria-hidden="true"></i><span>Coupons</span></button><button type="button" class="account-portal-tab" role="tab" aria-selected="false" data-account-tab="gift-cards"><i data-lucide="gift" aria-hidden="true"></i><span>Gift cards</span></button><button type="button" class="account-portal-tab" role="tab" aria-selected="false" data-account-tab="orders"><i data-lucide="package-check" aria-hidden="true"></i><span>Orders</span></button></div>
         <section class="account-portal-panel" data-account-panel="coupons"><strong>Coupons</strong><p>Your available Strata discounts will appear here.</p><button type="button" class="account-portal-action">Add a coupon</button></section>
         <section class="account-portal-panel" data-account-panel="gift-cards" hidden><strong>Gift cards</strong><p>Save and use Strata gift cards from your account.</p><button type="button" class="account-portal-action">Add a gift card</button></section>
@@ -148,6 +148,11 @@
   const status = modal.querySelector(".account-status");
   const title = modal.querySelector("#account-title");
   const emailForm = modal.querySelector("[data-email-form]");
+  const passwordField = modal.querySelector("[data-password-field]");
+  const passwordlessHint = modal.querySelector("[data-passwordless-hint]");
+  const passwordlessOptions = modal.querySelector("[data-passwordless-options]");
+  const emailCodeMode = modal.querySelector("[data-email-code-mode]");
+  const passkeyMode = modal.querySelector("[data-passkey-mode]");
   const otpPanel = modal.querySelector("[data-email-otp-panel]");
   const otpEmail = modal.querySelector("[data-otp-email]");
   const otpCode = modal.querySelector("[data-otp-code]");
@@ -184,7 +189,7 @@
     resendOtpButton.textContent = seconds > 0 ? `Resend code in ${seconds}s` : activeCode ? "Resend code" : "Send new code";
     if (seconds > 0) { window.clearTimeout(otpTimer); otpTimer = window.setTimeout(renderOtpCooldown, 1000); }
   };
-  const showOtpPanel = (show) => { otpPanel.hidden = !show; emailForm.hidden = show; modal.querySelector("[data-account-mode]").hidden = show; if (show) { renderOtpCooldown(); otpEmail.focus(); } };
+  const showOtpPanel = (show) => { otpPanel.hidden = !show; emailForm.hidden = show; passwordlessOptions.hidden = true; modal.querySelector("[data-account-mode]").hidden = show; if (show) { renderOtpCooldown(); otpEmail.focus(); } };
   const sendOtp = async (forceResend = false) => {
     const email = otpEmail.value.trim().toLowerCase();
     if (!email || !email.includes("@")) { setStatus("Enter a valid email address first.", true); return; }
@@ -250,13 +255,13 @@
     updateAccountIcon(user);
     signedOutView.hidden = Boolean(user);
     signedInView.hidden = !user;
+    if (!user) { emailForm.hidden = false; passwordlessOptions.hidden = true; otpPanel.hidden = true; passwordField.hidden = true; passwordlessHint.hidden = true; }
     title.textContent = user ? "Your Strata account" : "Sign in to Strata";
     if (user) {
       profileForm.hidden = true;
       if (settingsPanel) settingsPanel.hidden = true;
       portalPanels.forEach((panel) => { panel.hidden = panel.dataset.accountPanel !== "coupons"; });
       portalTabs.forEach((tab) => { const active = tab.dataset.accountTab === "coupons"; tab.classList.toggle("is-selected", active); tab.setAttribute("aria-selected", String(active)); });
-      modal.querySelector("[data-user-name]").textContent = user.displayName || "Strata member";
       modal.querySelector("[data-user-email]").textContent = user.email || "Anonymous guest";
       modal.querySelector("[data-avatar]").innerHTML = safePhotoURL(user.photoURL) ? `<img src="${safePhotoURL(user.photoURL)}" alt="">` : initials(user);
       editProfileButton.hidden = Boolean(user.isOtpUser);
@@ -295,8 +300,10 @@
   modal.querySelectorAll("[data-account-close]").forEach((element) => element.addEventListener("click", closeModal));
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !modal.hidden) closeModal(); });
 
-  modal.querySelector("[data-otp-mode]").addEventListener("click", () => { showOtpPanel(true); setStatus(); });
-  passwordlessButton.addEventListener("click", () => { otpEmail.value = emailForm.elements.email.value.trim(); showOtpPanel(true); sendOtp(false); });
+  const showPasswordlessOptions = () => { const email = emailForm.elements.email.value.trim(); if (!email || !email.includes("@")) { setStatus("Enter your email first.", true); emailForm.elements.email.focus(); return; } emailForm.hidden = true; passwordlessOptions.hidden = false; otpPanel.hidden = true; setStatus(); };
+  passwordlessButton.addEventListener("click", showPasswordlessOptions);
+  emailCodeMode.addEventListener("click", () => { otpEmail.value = emailForm.elements.email.value.trim(); showOtpPanel(true); sendOtp(false); });
+  passkeyMode.addEventListener("click", async () => { if (!window.PublicKeyCredential) { setStatus("Passkeys are not supported in this browser.", true); return; } setStatus("Passkey sign-in needs a registered Strata passkey. Complete passkey setup in Settings first.", true); });
   sendOtpButton.addEventListener("click", () => sendOtp(false));
   resendOtpButton.addEventListener("click", () => sendOtp(true));
   otpCode.addEventListener("input", () => { const state = readOtpState(); writeOtpState({ ...state, email: otpEmail.value.trim().toLowerCase(), code: otpCode.value.replace(/\D/g, "").slice(0, 6) }); });
@@ -311,6 +318,7 @@
   });
   setPasswordForm.addEventListener("submit", async (event) => { event.preventDefault(); const password = setPasswordForm.elements.password.value; if (!supabaseClient || password.length < 6) { setStatus("Use at least 6 characters for your password.", true); return; } const { error } = await supabaseClient.auth.updateUser({ password }); if (error) { setStatus(error.message, true); return; } setPasswordForm.hidden = true; setStatus("Password saved. You can use it for later email sign-ins."); });
   modal.querySelector("[data-account-mode]").addEventListener("click", () => {
+    passwordlessOptions.hidden = true; emailForm.hidden = false;
     accountMode = accountMode === "signin" ? "signup" : "signin";
     emailForm.querySelector("button").textContent = accountMode === "signin" ? "Sign in or create account" : "Create account";
     modal.querySelector("[data-account-mode]").textContent = accountMode === "signin" ? "New here? Create an account" : "Already have an account? Sign in";
@@ -334,6 +342,7 @@
     if (settingsPanel) settingsPanel.hidden = !settingsPanel.hidden;
   });
 
+  emailForm.elements.email.addEventListener("input", () => { const hasEmail = emailForm.elements.email.value.trim().includes("@"); passwordField.hidden = !hasEmail; passwordlessHint.hidden = !hasEmail; emailForm.elements.password.required = hasEmail; });
   emailForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     setBusy(true);
