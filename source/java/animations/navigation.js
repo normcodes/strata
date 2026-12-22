@@ -165,10 +165,10 @@
             });
             choices.append(choice);
           });
-          if (filaments.length > 4) { const more = document.createElement("a"); more.className = "filament-more"; more.href = "./filaments.html"; more.textContent = `+${filaments.length - 4}`; more.setAttribute("aria-label", `See ${filaments.length - 4} more filament options`); choices.append(more); }
+          if (filaments.length > 4) { const more = document.createElement("a"); more.className = "filament-more"; more.href = `./product.html?item=${encodeURIComponent(item.text || "printed-item")}`; more.textContent = `+${filaments.length - 4}`; more.setAttribute("aria-label", `Open product page with ${filaments.length - 4} more filament options`); choices.append(more); }
           const configureButton = card.querySelector(".configure-button");
           const optionsMenu = card.querySelector(".product-options-menu");
-          configureButton.addEventListener("click", () => { const open = optionsMenu.hidden; optionsMenu.hidden = !open; configureButton.setAttribute("aria-expanded", String(open)); configureButton.textContent = open ? "Close options" : "Choose options"; if (open) optionsMenu.querySelector("[data-quantity]")?.focus(); });
+          configureButton.addEventListener("click", () => { window.location.href = `./product.html?item=${encodeURIComponent(item.text || "printed-item")}`; });
           optionsMenu.querySelector("[data-quantity]")?.addEventListener("input", (event) => { card.dataset.quantity = String(Math.max(1, Number(event.target.value) || 1)); });
           optionsMenu.querySelector("[data-finish]")?.addEventListener("change", (event) => { card.dataset.finish = event.target.value; });
           return card;
