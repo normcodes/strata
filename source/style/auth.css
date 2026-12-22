@@ -3,6 +3,12 @@
 .account-modal { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 22px; }
 .account-backdrop { position: absolute; inset: 0; background: rgba(4, 9, 6, .68); backdrop-filter: blur(5px); }
 .account-dialog { position: relative; width: min(100%, 430px); max-height: min(720px, calc(100vh - 44px)); overflow: auto; padding: 32px; border: 1px solid #dfe8e1; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 28px 80px rgba(0, 0, 0, .3); }
+.account-dialog { width: min(100%, 520px); padding: 42px; border-radius: 24px; box-shadow: 0 34px 100px rgba(0,0,0,.34); }
+.account-dialog-header { margin-bottom: 26px; }
+.account-dialog h2 { font-size: 36px; letter-spacing: -.055em; }
+.account-view--signed-in { display: grid; gap: 22px; }
+.account-view--signed-in .account-portal-tabs { margin: 0; }
+.account-view--signed-in .account-portal-panel, .account-view--signed-in .account-settings-panel { min-height: 120px; padding: 22px; border-radius: 14px; }
 .account-dialog, .admin-dialog, .admin-table-wrap, .cart-dialog { scrollbar-width: thin; scrollbar-color: #a9b9ad transparent; }
 .account-dialog::-webkit-scrollbar, .admin-dialog::-webkit-scrollbar, .admin-table-wrap::-webkit-scrollbar, .cart-dialog::-webkit-scrollbar { width: 8px; height: 8px; }
 .account-dialog::-webkit-scrollbar-track, .admin-dialog::-webkit-scrollbar-track, .admin-table-wrap::-webkit-scrollbar-track, .cart-dialog::-webkit-scrollbar-track { background: transparent; }

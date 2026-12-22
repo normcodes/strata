@@ -254,7 +254,7 @@
     signedOutView.hidden = Boolean(user);
     signedInView.hidden = !user;
     if (!user) { emailForm.hidden = false; passwordlessOptions.hidden = true; otpPanel.hidden = true; passwordField.hidden = true; passwordlessHint.hidden = true; }
-    title.textContent = user ? "" : "Sign in / Create account";
+    title.textContent = user ? "Account manager" : "Sign in / Create account";
     if (user) {
       profileForm.hidden = true;
       if (settingsPanel) settingsPanel.hidden = true;
