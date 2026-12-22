@@ -18,6 +18,7 @@
 
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
+  auth.useDeviceLanguage();
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((error) => console.warn("Strata auth persistence:", error));
 
   const modal = document.createElement("div");
@@ -320,7 +321,16 @@
     try {
       const provider = providers[providerName]();
       if (window.location.hostname.endsWith("github.io")) {
-        await auth.signInWithRedirect(provider);
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        const redirectStartedAt = Date.now();
+        auth.signInWithRedirect(provider).catch((error) => {
+          console.error("Strata Google redirect sign-in:", error);
+          setBusy(false);
+          setStatus(friendlyError(error), true);
+        });
+        window.setTimeout(() => {
+          if (document.visibilityState === "visible" && Date.now() - redirectStartedAt >= 3500) setStatus("Google sign-in did not redirect. Check that normcodes.github.io is authorized in Firebase Authentication.", true);
+        }, 3500);
         return;
       }
       try {
