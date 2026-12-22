@@ -1,12 +1,16 @@
 {
   "filaments": [
-    { "color": "Graphite", "hex": "#262b29", "status": "inStock" },
-    { "color": "Alpine White", "hex": "#eef2ed", "status": "inStock" },
-    { "color": "Signal Green", "hex": "#0aaa4f", "status": "inStock" },
-    { "color": "Ember Orange", "hex": "#dd6b38", "status": "outOfStock" },
-    { "color": "Cobalt Blue", "hex": "#2868a8", "status": "inStock" },
-    { "color": "Soft Lilac", "hex": "#a58bc2", "status": "inStock" },
-    { "color": "Stone Gray", "hex": "#8d9790", "status": "outOfStock" },
-    { "color": "Sun Yellow", "hex": "#e2b533", "status": "inStock" }
+    { "color": "Red", "hex": "#c9343f", "status": "inStock", "material": "PLA" },
+    { "color": "Pumpkin Orange", "hex": "#ed762f", "status": "inStock", "material": "PLA" },
+    { "color": "Yellow", "hex": "#f1c43d", "status": "inStock", "material": "PLA" },
+    { "color": "Bambu Green", "hex": "#19a85b", "status": "inStock", "material": "PLA" },
+    { "color": "Cyan", "hex": "#2fb9c7", "status": "inStock", "material": "PLA" },
+    { "color": "Silver", "hex": "#adb7ba", "status": "inStock", "material": "PLA" },
+    { "color": "Gold", "hex": "#d4a842", "status": "inStock", "material": "PLA" },
+    { "color": "Beige", "hex": "#d9c3a0", "status": "inStock", "material": "PLA" },
+    { "color": "White", "hex": "#f5f4ef", "status": "inStock", "material": "PLA" },
+    { "color": "Black", "hex": "#202322", "status": "inStock", "material": "PLA" },
+    { "color": "Pink", "hex": "#e78fa8", "status": "inStock", "material": "PLA" },
+    { "color": "PETG Matte", "hex": "#68736e", "status": "inStock", "material": "PETG", "surcharge": 1.5 }
   ]
 }

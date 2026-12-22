@@ -143,7 +143,7 @@
           card.querySelector("p").textContent = item.description || "Made to order by Strata.";
           const choices = card.querySelector(".filament-choices");
           const firstAvailable = filaments.findIndex((filament) => filament.status === "inStock");
-          filaments.forEach((filament, filamentIndex) => {
+          filaments.slice(0, 4).forEach((filament, filamentIndex) => {
             const choice = document.createElement("button");
             const inStock = filament.status === "inStock";
             const selected = inStock && filamentIndex === firstAvailable;
@@ -165,6 +165,7 @@
             });
             choices.append(choice);
           });
+          if (filaments.length > 4) { const more = document.createElement("a"); more.className = "filament-more"; more.href = "./filaments.html"; more.textContent = `+${filaments.length - 4}`; more.setAttribute("aria-label", `See ${filaments.length - 4} more filament options`); choices.append(more); }
           const configureButton = card.querySelector(".configure-button");
           const optionsMenu = card.querySelector(".product-options-menu");
           configureButton.addEventListener("click", () => { const open = optionsMenu.hidden; optionsMenu.hidden = !open; configureButton.setAttribute("aria-expanded", String(open)); configureButton.textContent = open ? "Close options" : "Choose options"; if (open) optionsMenu.querySelector("[data-quantity]")?.focus(); });
