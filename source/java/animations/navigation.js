@@ -1,5 +1,6 @@
 (() => {
   window.lucide?.createIcons();
+  const basePath = document.body.dataset.basePath || "./";
   const navigation = document.querySelector("#primary-navigation");
   if (!navigation) return;
 
@@ -61,7 +62,7 @@
     });
 
     trigger.addEventListener("click", (event) => {
-      if (trigger.matches("a[href$='shop.html']")) event.preventDefault();
+      if (trigger.matches("a[href$='shop/']")) event.preventDefault();
       const shouldOpen = !item.classList.contains("is-open");
       closeDropdowns(item);
       setDropdownOpen(item, shouldOpen);
@@ -87,7 +88,7 @@
       if (!response.ok) throw new Error(`Unable to load ${path}`);
       return response.json();
     });
-    Promise.all([loadJson(itemsGrid.dataset.itemsSettings), loadJson("./config/filaments.json?v=filament-controls-1")])
+    Promise.all([loadJson(itemsGrid.dataset.itemsSettings), loadJson(`${basePath}config/filaments.json?v=filament-controls-2`)])
       .then(([settings, filamentSettings]) => {
         const items = Array.isArray(settings.items) ? settings.items : [];
         const filaments = Array.isArray(filamentSettings.filaments) ? filamentSettings.filaments : [];
@@ -102,7 +103,7 @@
           const imageTrack = card.querySelector(".item-image-track");
           itemImages.forEach((imageName, imageIndex) => {
             const image = document.createElement("img");
-            image.src = `./assets/images/${encodeURIComponent(imageName)}`;
+            image.src = `${basePath}assets/images/${encodeURIComponent(imageName)}`;
             image.alt = item.text || "Printed item";
             image.title = item.text || "Printed item";
             image.className = imageIndex === 0 ? "is-active" : "";
@@ -140,7 +141,7 @@
             window.setInterval(() => showGalleryImage(galleryIndex + 1, 1), 5000);
           }
           card.querySelector("h3").textContent = item.text || "Printed item";
-          card.querySelector("p").textContent = item.description || "Made to order by Strata.";
+          card.querySelector("p").textContent = [item.description || "Made to order by Strata.", item.quantityLabel].filter(Boolean).join(" · ");
           const choices = card.querySelector(".filament-choices");
           const firstAvailable = filaments.findIndex((filament) => filament.status === "inStock");
           filaments.slice(0, 4).forEach((filament, filamentIndex) => {
@@ -165,10 +166,11 @@
             });
             choices.append(choice);
           });
-          if (filaments.length > 4) { const more = document.createElement("a"); more.className = "filament-more"; more.href = `./product.html?item=${encodeURIComponent(item.text || "printed-item")}`; more.textContent = `+${filaments.length - 4}`; more.setAttribute("aria-label", `Open product page with ${filaments.length - 4} more filament options`); choices.append(more); }
+          if (filaments.length > 4) { const more = document.createElement("a"); more.className = "filament-more"; more.href = `${basePath}product/?item=${encodeURIComponent(item.text || "printed-item")}`; more.textContent = `+${filaments.length - 4}`; more.setAttribute("aria-label", `Open product page with ${filaments.length - 4} more filament options`); choices.append(more); }
           const configureButton = card.querySelector(".configure-button");
           const optionsMenu = card.querySelector(".product-options-menu");
-          configureButton.addEventListener("click", () => { window.location.href = `./product.html?item=${encodeURIComponent(item.text || "printed-item")}`; });
+          configureButton.textContent = item.buttonText || "Choose options";
+          configureButton.addEventListener("click", () => { window.location.href = `${basePath}product/?item=${encodeURIComponent(item.text || "printed-item")}`; });
           optionsMenu.querySelector("[data-quantity]")?.addEventListener("input", (event) => { card.dataset.quantity = String(Math.max(1, Number(event.target.value) || 1)); });
           optionsMenu.querySelector("[data-finish]")?.addEventListener("change", (event) => { card.dataset.finish = event.target.value; });
           return card;
@@ -189,13 +191,21 @@
     if (!entries.length) return;
     carousel.classList.add("is-loading");
     await Promise.all(entries.map((entry) => new Promise((resolve, reject) => {
+      if (entry.video) {
+        const video = document.createElement("video");
+        video.preload = "auto";
+        video.onloadeddata = () => resolve();
+        video.onerror = reject;
+        video.src = `${basePath}assets/videos/${encodeURIComponent(entry.video)}`;
+        return;
+      }
       const image = new Image();
       image.decoding = "async";
       image.loading = "eager";
       image.fetchPriority = "high";
       image.onload = async () => { try { if (image.decode) await image.decode(); } catch (error) {} resolve(); };
       image.onerror = reject;
-      image.src = `./assets/images/${encodeURIComponent(entry.image)}`;
+      image.src = `${basePath}assets/images/${encodeURIComponent(entry.image)}`;
     })));
     for (let index = entries.length - 1; index > 0; index -= 1) {
       const randomIndex = Math.floor(Math.random() * (index + 1));
@@ -222,13 +232,12 @@
       slide.className = "hero-slide";
       slide.dataset.image = entry.image;
       slide.setAttribute("aria-hidden", "true");
-      slide.innerHTML = `<img src="./assets/images/${encodeURIComponent(entry.image)}" alt=""><div class="hero-shade"></div><div class="hero-content"><p class="hero-eyebrow">The Strata system</p><div class="hero-heading"></div><p class="hero-description"></p><a class="hero-cta" href="#shop">Shop printed objects</a></div>`;
+      const media = entry.video ? `<video src="${basePath}assets/videos/${encodeURIComponent(entry.video)}" autoplay muted loop playsinline preload="auto" aria-label="${entry.alt || entry.header}"></video>` : `<img src="${basePath}assets/images/${encodeURIComponent(entry.image)}" alt="">`;
+      slide.innerHTML = `${media}<div class="hero-shade"></div><div class="hero-content"><p class="hero-eyebrow">The Strata system</p><div class="hero-heading"></div><p class="hero-description"></p><a class="hero-cta" href="${entry.buttonHref || `${basePath}shop/`}" aria-label="${entry.buttonAltText || entry.buttonText || "Shop now"}" title="${entry.buttonAltText || entry.buttonText || "Shop now"}">${entry.buttonText || "Shop now"}</a></div>`;
       const heading = document.createElement(headingTag);
       heading.textContent = entry.header;
       const image = slide.querySelector("img");
-      image.loading = "eager";
-      image.alt = entry.alt || entry.header;
-      image.title = entry.alt || entry.header;
+      if (image) { image.loading = "eager"; image.alt = entry.alt || entry.header; image.title = entry.alt || entry.header; }
       slide.querySelector(".hero-heading").replaceWith(heading);
       slide.querySelector(".hero-description").textContent = entry.desc;
       return slide;

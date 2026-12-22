@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Configure a Strata printed object.">
+  <title>Product — Strata</title>
+  <link rel="stylesheet" href="../source/style/site.css?v=site-3">
+  <link rel="stylesheet" href="../source/style/shop.css?v=shop-7">
+  <link rel="stylesheet" href="../source/style/auth.css?v=auth-23">
+  <link rel="stylesheet" href="../source/style/cart.css?v=cart-6">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="../source/java/theme.js?v=theme-4" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
+  <script src="../source/java/auth/firebase-auth.js?v=auth-23" defer></script>
+  <script src="../source/java/cart/cart.js?v=cart-6" defer></script>
+</head>
+<body class="product-page" data-base-path="../">
+  <header class="site-header"><div class="header-inner"><a class="brand" href="../" aria-label="Strata home"><span class="brand-mark"><img src="../assets/images/strata-logo.png" alt=""></span><span class="brand-wordmark">STRATA</span></a><nav class="primary-nav" aria-label="Main navigation"><ul class="nav-list"><li class="nav-item"><a class="nav-link" href="../shop/">Shop</a></li><li class="nav-item"><a class="nav-link" href="../product/">Product</a></li></ul></nav><div class="header-actions"><button class="location-select" type="button" data-location-toggle aria-label="Location: United States"><i data-lucide="globe-2" aria-hidden="true"></i><span data-location-label>US</span></button><button class="language-select" type="button" data-language-toggle aria-label="Language: English"><i data-lucide="languages" aria-hidden="true"></i><span data-language-label>EN</span></button><a class="cart-link" href="../shop/" aria-label="Cart, 0 items"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><i data-lucide="sun" aria-hidden="true"></i><span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span><i data-lucide="moon" aria-hidden="true"></i></button><button class="account-icon" type="button" aria-label="Account" title="Account"><i data-lucide="user-round" aria-hidden="true"></i></button></div></div></header>
+  <main class="product-main"><a class="product-back" href="../shop/">← Back to shop</a><section class="product-detail" data-product-detail><p>Loading product…</p></section></main>
+  <script>
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const requested = new URLSearchParams(location.search).get('item');
+    Promise.all([fetch('../config/items.json?v=items-3').then((r) => r.json()), fetch('../config/filaments.json?v=filament-catalog-3').then((r) => r.json())]).then(([itemsData, filamentData]) => {
+      const item = (itemsData.items || []).find((entry) => entry.text === requested) || itemsData.items?.[0];
+      const root = document.querySelector('[data-product-detail]');
+      if (!item) { root.innerHTML = '<p>Product not found.</p>'; return; }
+      root.innerHTML = `<div class="product-copy"><p class="hero-eyebrow">Customize your item</p><h1>${esc(item.text)}</h1><p class="product-description">${esc(item.description)}</p><strong class="product-price">$${Number(item.price).toFixed(2)}</strong><div class="product-page-options"><div class="product-color-heading"><span>Color</span><strong data-selected-color>${esc(filamentData.filaments?.[0]?.color || 'Choose a color')}</strong></div><div class="product-filament-grid" role="radiogroup" aria-label="Available colors">${(filamentData.filaments || []).map((f, i) => `<button type="button" class="product-filament-choice${i === 0 ? ' is-selected' : ''}" data-color="${esc(f.color)}" data-surcharge="${f.surcharge || 0}" style="--filament-hex:${f.hex}" title="${esc(f.color)}${f.surcharge ? ` · +$${Number(f.surcharge).toFixed(2)}` : ''}" aria-label="${esc(f.color)}"><span></span><b>${esc(f.color)}</b>${f.surcharge ? `<small>+$${Number(f.surcharge).toFixed(2)}</small>` : ''}</button>`).join('')}</div><label class="product-quantity-label">Quantity<input type="number" min="1" value="1" data-product-quantity></label><button type="button" class="cart-button product-add" data-product-add>Add to cart</button></div></div><div class="product-image"><img src="../assets/images/${encodeURIComponent(item.image)}" alt="${esc(item.text)}"></div>`;
+      root.querySelectorAll('.product-filament-choice').forEach((button) => button.addEventListener('click', () => { root.querySelectorAll('.product-filament-choice').forEach((other) => other.classList.remove('is-selected')); button.classList.add('is-selected'); root.querySelector('[data-selected-color]').textContent = button.dataset.color; }));
+      root.querySelector('[data-product-add]').addEventListener('click', () => { const selected = root.querySelector('.product-filament-choice.is-selected'); const quantity = Math.max(1, Number(root.querySelector('[data-product-quantity]').value) || 1); const cart = JSON.parse(localStorage.getItem('strata-cart-v1') || '[]'); const id = `${item.text}-${selected.dataset.color}`; const existing = cart.find((entry) => entry.id === id); if (existing) existing.quantity += quantity; else cart.push({ id, name: item.text, image: new URL(`../assets/images/${item.image}`, document.baseURI).href, size: item.size || 'medium', price: Number(item.price) + Number(selected.dataset.surcharge || 0), color: selected.dataset.color, finish: selected.dataset.color === 'PETG Matte' ? 'PETG Matte' : 'PLA', quantity }); localStorage.setItem('strata-cart-v1', JSON.stringify(cart)); root.querySelector('[data-product-add]').textContent = 'Added to cart'; });
+    }).catch(() => { document.querySelector('[data-product-detail]').textContent = 'Product could not be loaded.'; });
+  </script>
+</body>
+</html>

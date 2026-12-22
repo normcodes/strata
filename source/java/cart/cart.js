@@ -2,6 +2,8 @@
   const storageKey = "strata-cart-v1";
   const payInPersonKey = "strata-pay-in-person-enabled-v1";
   const receiptKey = "strata-transaction-receipt-v1";
+  const basePath = document.body.dataset.basePath || "./";
+  const taxRate = 0.08;
   const readCart = () => {
     try {
       const value = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -56,7 +58,7 @@
   const modal = document.createElement("div");
   modal.className = "cart-modal";
   modal.hidden = true;
-  modal.innerHTML = `<div class="cart-backdrop" data-cart-close></div><aside class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-dialog-header"><div><p class="cart-kicker">Your selection</p><h2 id="cart-title">Shopping cart</h2></div><button class="cart-close" type="button" aria-label="Close cart" data-cart-close><i data-lucide="x" aria-hidden="true"></i></button></div><div class="cart-lines" data-cart-lines></div><div class="cart-dialog-footer"><p class="cart-note">Prices and payment are not active yet.</p><a class="cart-checkout" href="./checkout.html">Review checkout</a></div></aside>`;
+  modal.innerHTML = `<div class="cart-backdrop" data-cart-close></div><aside class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-dialog-header"><div><p class="cart-kicker">Your selection</p><h2 id="cart-title">Shopping cart</h2></div><button class="cart-close" type="button" aria-label="Close cart" data-cart-close><i data-lucide="x" aria-hidden="true"></i></button></div><div class="cart-lines" data-cart-lines></div><div class="cart-dialog-footer"><p class="cart-note">Choose a finish and delivery method at checkout.</p><a class="cart-checkout" href="${basePath}checkout/">Review checkout</a></div></aside>`;
   document.body.append(modal);
   window.lucide?.createIcons();
   const lines = modal.querySelector("[data-cart-lines]");
@@ -192,8 +194,13 @@
       }
       const packages = getPackages();
       const shippingFee = getShippingFee(selectedDelivery);
-      const totalText = cart.length ? formatPrice(cartTotal() + shippingFee) : "Total pending";
+      const subtotal = cartTotal();
+      const tax = subtotal * taxRate;
+      const totalText = cart.length ? formatPrice(subtotal + shippingFee + tax) : "Total pending";
       if (checkoutTotal) checkoutTotal.textContent = totalText;
+      document.querySelector("[data-checkout-subtotal]")?.replaceChildren(formatPrice(subtotal));
+      document.querySelector("[data-checkout-shipping]")?.replaceChildren(formatPrice(shippingFee));
+      document.querySelector("[data-checkout-tax]")?.replaceChildren(formatPrice(tax));
       if (checkoutCount) checkoutCount.textContent = `${cart.reduce((total, item) => total + item.quantity, 0)} item${cart.reduce((total, item) => total + item.quantity, 0) === 1 ? "" : "s"}`;
       if (payButtonPrice) payButtonPrice.textContent = totalText;
       shippingFeeLabels.forEach((label) => { label.textContent = shippingFee ? formatPrice(shippingFee) : cartTotal() >= 50 ? "Free over $50" : "Free"; });

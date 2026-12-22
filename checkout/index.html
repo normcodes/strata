@@ -5,31 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Complete your Strata order with delivery and payment details.">
   <title>Complete your order — Strata</title>
-  <link rel="stylesheet" href="./source/style/site.css?v=cart-lucide-2">
-  <link rel="stylesheet" href="./source/style/auth.css?v=firebase-auth-12">
-  <link rel="stylesheet" href="./source/style/cart.css?v=checkout-premium-1">
+  <link rel="stylesheet" href="../source/style/site.css?v=site-3">
+  <link rel="stylesheet" href="../source/style/auth.css?v=auth-23">
+  <link rel="stylesheet" href="../source/style/cart.css?v=checkout-premium-1">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-  <script src="./source/java/animations/navigation.js?v=hero-queue-5" defer></script>
-  <script src="./source/java/theme.js?v=theme-3" defer></script>
+  <script src="../source/java/animations/navigation.js?v=nav-6" defer></script>
+  <script src="../source/java/theme.js?v=theme-4" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
-  <script src="./source/java/auth/firebase-auth.js?v=firebase-auth-22" defer></script>
-  <script src="./source/java/cart/cart.js?v=cart-order-4" defer></script>
+  <script src="../source/java/auth/firebase-auth.js?v=auth-23" defer></script>
+  <script src="../source/java/cart/cart.js?v=cart-6" defer></script>
 </head>
-<body class="checkout-page theme-dark" data-theme-default="dark">
+<body class="checkout-page theme-dark" data-base-path="../" data-theme-default="dark">
   <a class="skip-link" href="#checkout-main">Skip to checkout</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./" aria-label="Strata home"><span class="brand-mark"><img src="./assets/images/strata-logo.png" alt=""></span><span class="brand-wordmark">STRATA</span></a>
-      <div class="header-actions"><a class="cart-link" href="#cart" aria-label="Cart, 0 items" title="Cart"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="theme-toggle-sun" data-lucide="sun" aria-hidden="true"></i><span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span><i class="theme-toggle-moon" data-lucide="moon" aria-hidden="true"></i></button><a class="account-icon" href="#account" aria-label="Account" title="Account"><i data-lucide="user-round" aria-hidden="true"></i></a></div>
+      <a class="brand" href="../" aria-label="Strata home"><span class="brand-mark"><img src="../assets/images/strata-logo.png" alt=""></span><span class="brand-wordmark">STRATA</span></a>
+      <div class="header-actions"><button class="location-select" type="button" data-location-toggle aria-label="Location: United States"><i data-lucide="globe-2" aria-hidden="true"></i><span data-location-label>US</span></button><button class="language-select" type="button" data-language-toggle aria-label="Language: English"><i data-lucide="languages" aria-hidden="true"></i><span data-language-label>EN</span></button><a class="cart-link" href="../shop/" aria-label="Cart, 0 items" title="Cart"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="theme-toggle-sun" data-lucide="sun" aria-hidden="true"></i><span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span><i class="theme-toggle-moon" data-lucide="moon" aria-hidden="true"></i></button><button class="account-icon" type="button" aria-label="Account" title="Account"><i data-lucide="user-round" aria-hidden="true"></i></button></div>
     </div>
   </header>
   <main class="checkout-main" id="checkout-main">
     <div class="checkout-shell">
       <header class="checkout-header"><p class="hero-eyebrow">Checkout</p><h1>Complete your order</h1><p>Review your selection, choose delivery, and finish your order securely.</p></header>
       <div class="checkout-grid">
-        <section class="checkout-card checkout-items-card"><div class="checkout-card-heading"><div><p class="checkout-section-kicker">Your selection</p><h2>Items</h2></div><span class="checkout-count" data-checkout-count></span></div><div data-checkout-items></div><div class="checkout-total"><span>Order total</span><strong data-checkout-total>Total pending</strong></div></section>
         <div class="checkout-side">
           <details class="checkout-section" open>
             <summary><span class="checkout-summary-title"><span class="checkout-summary-number">1</span><span><strong>Delivery details</strong><small>Billing, address, and delivery method</small></span></span></summary>
@@ -60,6 +59,7 @@
             </form>
           </details>
         </div>
+        <section class="checkout-card checkout-items-card"><div class="checkout-card-heading"><div><p class="checkout-section-kicker">Your selection</p><h2>Items</h2></div><span class="checkout-count" data-checkout-count></span></div><div data-checkout-items></div><div class="checkout-breakdown"><div><span>Subtotal</span><strong data-checkout-subtotal>$0.00</strong></div><div><span>Shipping</span><strong data-checkout-shipping>$0.00</strong></div><div><span>Estimated tax</span><strong data-checkout-tax>$0.00</strong></div></div><div class="checkout-total"><span>Order total</span><strong data-checkout-total>Total pending</strong></div></section>
       </div>
     </div>
   </main>

@@ -19,4 +19,14 @@
     try { localStorage.setItem(storageKey, nextTheme); } catch (error) { /* keep this session */ }
     applyTheme(nextTheme);
   });
+  const locations = [{ code: "US", name: "United States" }, { code: "CA", name: "Canada" }, { code: "GB", name: "United Kingdom" }];
+  const languages = [{ code: "EN", name: "English" }, { code: "ES", name: "Español" }, { code: "FR", name: "Français" }];
+  const cycleChoice = (key, values, labelSelector) => {
+    const current = localStorage.getItem(key) || values[0].code;
+    const next = values[(values.findIndex((entry) => entry.code === current) + 1) % values.length];
+    localStorage.setItem(key, next.code);
+    document.querySelectorAll(labelSelector).forEach((label) => { label.textContent = next.code; label.closest("button")?.setAttribute("aria-label", `${key === "strata-location" ? "Location" : "Language"}: ${next.name}`); });
+  };
+  document.querySelectorAll("[data-location-toggle]").forEach((control) => control.addEventListener("click", () => cycleChoice("strata-location", locations, "[data-location-label]")));
+  document.querySelectorAll("[data-language-toggle]").forEach((control) => control.addEventListener("click", () => cycleChoice("strata-language", languages, "[data-language-label]")));
 })();

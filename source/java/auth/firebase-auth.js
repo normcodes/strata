@@ -10,13 +10,14 @@
 
   const accountIcon = document.querySelector(".account-icon");
   if (!accountIcon || !window.firebase) return;
+  const basePath = document.body.dataset.basePath || "./";
   const adminEmails = new Set(["norman.chen@cccsphilly.org", "yourlocalbacon000@gmail.com", "youraveragerobloxbaconyt@gmail.com"]);
   const payInPersonKey = "strata-pay-in-person-enabled-v1";
   const supabaseUrl = "https://gsqamxjlhafygzqwsplk.supabase.co";
   const supabaseAnonKey = "sb_publishable_AQcAMkTblQszfhqihB7hhw_KOGJTTAW";
   const supabaseClient = window.supabase?.createClient(supabaseUrl, supabaseAnonKey);
 
-  firebase.initializeApp(firebaseConfig);
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
   auth.useDeviceLanguage();
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((error) => console.warn("Strata auth persistence:", error));
@@ -33,14 +34,14 @@
         <h2 id="account-title">Sign in / Create account</h2>
       </div>
       <div class="account-view account-view--signed-out">
-        <form class="account-form" data-email-form>
+          <form class="account-form" data-email-form novalidate>
           <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-          <label class="password-field" data-password-field hidden>Password<input name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
+          <label class="password-field" data-password-field hidden>Password<input name="password" type="password" minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
           <p class="passwordless-hint" data-passwordless-hint hidden>Don't want to use a password? <button class="inline-link" type="button" data-passwordless-mode>See other options</button></p>
           <button class="account-submit" type="submit">Continue with email</button>
         </form>
         <div class="auth-divider"><span>or</span></div>
-        <button class="auth-provider auth-provider--google" type="button" data-provider="google" aria-label="Continue with Google"><img class="google-mark" src="./assets/images/google-g.svg" alt=""><span>Continue with Google</span></button>
+        <button class="auth-provider auth-provider--google" type="button" data-provider="google" aria-label="Continue with Google"><img class="google-mark" src="${basePath}assets/images/google-g.svg" alt=""><span>Continue with Google</span></button>
         <section class="passwordless-options" data-passwordless-options hidden><strong>Choose passwordless sign-in</strong><button class="auth-option-button" type="button" data-email-code-mode><i data-lucide="mail" aria-hidden="true"></i><span><b>Email code</b><small>Send a verification code</small></span></button><button class="auth-option-button" type="button" data-passkey-mode><i data-lucide="key-round" aria-hidden="true"></i><span><b>Passkey</b><small>Use a device or hardware passkey</small></span></button></section>
         <section class="email-otp-panel" data-email-otp-panel hidden>
           <strong>Sign in with an email code</strong>
@@ -343,7 +344,9 @@
     setBusy(true);
     setStatus("Working…");
     const email = emailForm.elements.email.value.trim();
-    const password = emailForm.elements.password.value;
+    const password = emailForm.elements.password.value.trim();
+    if (!email || !email.includes("@")) { setBusy(false); setStatus("Enter a valid email address.", true); return; }
+    if (password.length < 6) { setBusy(false); setStatus("Use at least 6 characters for your password.", true); revealEmailOptions(true); return; }
     try {
       let result;
       if (accountMode === "signup") {

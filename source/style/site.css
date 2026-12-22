@@ -185,7 +185,7 @@ main { min-height: calc(100vh - 68px); background: #080b0a; }
 .hero-slide.is-loading::before { position: absolute; z-index: 3; inset: 0; background: linear-gradient(105deg, rgba(255, 255, 255, .06) 28%, rgba(255, 255, 255, .22) 43%, rgba(255, 255, 255, .06) 58%), #707773; background-size: 240% 100%; content: ""; animation: hero-skeleton-shimmer 1.45s ease-in-out infinite; }
 .hero-slide.is-loading img, .hero-slide.is-loading .hero-shade, .hero-slide.is-loading .hero-content { visibility: hidden; }
 @keyframes hero-skeleton-shimmer { from { background-position: 100% 0; } to { background-position: -40% 0; } }
-.hero-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero-slide img, .hero-slide video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3, 7, 5, .83) 0%, rgba(3, 7, 5, .52) 34%, rgba(3, 7, 5, .06) 72%, rgba(3, 7, 5, .22) 100%); }
 .hero-content { position: absolute; z-index: 2; top: 50%; left: clamp(24px, 8vw, 132px); width: min(480px, calc(100% - 48px)); transform: translateY(-50%); }
 .hero-eyebrow { margin: 0 0 18px; color: #c6d2ca; font-size: 11px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
@@ -358,3 +358,26 @@ body.theme-dark .shop-option, body.theme-dark .menu-tile { border-color: #2c3a31
 body.theme-dark .shop-option strong, body.theme-dark .menu-tile strong { color: #edf5ef; }
 body.theme-dark .shop-option small, body.theme-dark .menu-tile span { color: #a4b4a9; }
 body.theme-dark .catalog-heading h2 { color: #edf5ef; }
+
+html { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+* { scrollbar-width: none; }
+.location-select, .language-select { display: inline-flex; min-height: 34px; align-items: center; gap: 5px; padding: 0 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(255,255,255,.05); color: #e8efea; font-size: 10px; font-weight: 800; letter-spacing: .06em; cursor: pointer; }
+.location-select:hover, .language-select:hover { border-color: rgba(255,255,255,.42); background: rgba(255,255,255,.12); }
+.location-select svg, .language-select svg { width: 14px; height: 14px; stroke-width: 1.7; }
+.content-page { min-height: calc(100vh - 68px); padding: clamp(70px, 10vw, 140px) max(24px, calc((100% - 1040px) / 2)) 110px; background: #f5f8f5; color: var(--ink); }
+.content-page h1 { max-width: 760px; margin: 0; color: #17221a; font-size: clamp(44px, 7vw, 82px); letter-spacing: -.065em; line-height: .96; }
+.content-page > p:not(.hero-eyebrow) { max-width: 610px; margin: 24px 0 0; color: #718078; font-size: 16px; line-height: 1.7; }
+.content-card-grid, .story-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+.content-card, .story-sections article { padding: 28px; border: 1px solid #dfe8e1; border-radius: 20px; background: #fff; box-shadow: 0 16px 38px rgba(22,39,27,.05); }
+.content-card svg, .story-sections svg { width: 24px; height: 24px; color: var(--green-hover); stroke-width: 1.7; }
+.content-card h2, .story-sections h2 { margin: 24px 0 0; color: #1b271e; font-size: 23px; letter-spacing: -.035em; }
+.content-card p, .story-sections p { margin: 10px 0 20px; color: #718078; font-size: 13px; line-height: 1.65; }
+.content-card-action { padding: 0; border: 0; background: transparent; color: var(--green-hover); font-size: 11px; font-weight: 800; cursor: pointer; }
+body.theme-dark .content-page { background: #101512; color: #e5eee8; }
+body.theme-dark .content-page h1 { color: #edf5ef; }
+body.theme-dark .content-page > p:not(.hero-eyebrow) { color: #a4b4a9; }
+body.theme-dark .content-card, body.theme-dark .story-sections article { border-color: #2c3a31; background: #18211c; box-shadow: 0 18px 42px rgba(0,0,0,.2); }
+body.theme-dark .content-card h2, body.theme-dark .story-sections h2 { color: #edf5ef; }
+body.theme-dark .content-card p, body.theme-dark .story-sections p { color: #a4b4a9; }
+@media (max-width: 700px) { .location-select span, .language-select span { display: none; } .location-select, .language-select { width: 34px; justify-content: center; padding: 0; } .content-page { padding: 58px 18px 80px; } .content-card-grid, .story-sections { grid-template-columns: 1fr; margin-top: 36px; } }

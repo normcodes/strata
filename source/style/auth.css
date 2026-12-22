@@ -155,3 +155,26 @@ body.account-modal-open { overflow: hidden; }
 .admin-payment-pill.is-paid { background: #eaf7ed; color: #267142; }
 .admin-empty { color: #718078; font-size: 11px; }
 @media (max-width: 620px) { .admin-dialog { padding: 22px 16px; } .admin-tabs { gap: 5px; } .admin-tab { min-height: 52px; flex-direction: column; gap: 4px; font-size: 9px; } .admin-panel-heading { align-items: flex-start; flex-direction: column; } .admin-form-grid { grid-template-columns: 1fr; } }
+
+.account-dialog { width: min(100%, 560px); max-height: min(780px, calc(100vh - 32px)); padding: 44px; border-radius: 26px; }
+.account-dialog-header { margin-bottom: 34px; }
+.account-dialog h2 { font-size: clamp(30px, 5vw, 42px); line-height: 1.04; }
+.account-form { gap: 18px; }
+.account-form label, .email-otp-panel label, .set-password-form label { gap: 9px; font-size: 12px; }
+.account-form input, .email-otp-panel input, .set-password-form input { min-height: 48px; padding: 0 14px; border-radius: 10px; font-size: 14px; }
+.account-submit { min-height: 48px; margin-top: 5px; border-radius: 10px; font-size: 13px; }
+.auth-provider--google { width: 48px; height: 48px; min-height: 48px; }
+.auth-divider { margin: 28px 0 22px; }
+.email-otp-panel, .passwordless-options { gap: 16px; padding: 20px; border-radius: 16px; }
+.auth-option-button { min-height: 64px; padding: 12px 14px; border-radius: 11px; }
+body.theme-dark .account-dialog, body.theme-dark .admin-dialog { border-color: #2c3a31; background: #18211c; color: #e5eee8; }
+body.theme-dark .account-dialog h2, body.theme-dark .account-profile-summary strong, body.theme-dark .account-portal-panel strong, body.theme-dark .account-settings-panel strong { color: #edf5ef; }
+body.theme-dark .account-kicker, body.theme-dark .account-status, body.theme-dark .account-portal-action { color: #8fe0a5; }
+body.theme-dark .account-form label, body.theme-dark .email-otp-panel label, body.theme-dark .set-password-form label { color: #b8c7bc; }
+body.theme-dark .account-form input, body.theme-dark .email-otp-panel input, body.theme-dark .set-password-form input { border-color: #405247; background: #111813; color: #edf5ef; }
+body.theme-dark .email-otp-panel, body.theme-dark .passwordless-options, body.theme-dark .account-portal-panel, body.theme-dark .account-settings-panel { border-color: #2c3a31; background: #111813; }
+body.theme-dark .email-otp-panel strong, body.theme-dark .passwordless-options > strong, body.theme-dark .auth-option-button b { color: #edf5ef; }
+body.theme-dark .email-otp-panel p, body.theme-dark .auth-option-button small, body.theme-dark .account-profile-summary span, body.theme-dark .account-portal-panel p, body.theme-dark .account-settings-panel p { color: #9dad9f; }
+body.theme-dark .auth-option-button, body.theme-dark .otp-actions .account-switch, body.theme-dark .account-settings-button { border-color: #405247; background: #18211c; color: #b8c7bc; }
+body.theme-dark .account-close { background: #26342b; color: #d9e8dd; }
+@media (max-width: 560px) { .account-modal { padding: 10px; } .account-dialog { max-height: calc(100vh - 20px); padding: 34px 22px 24px; border-radius: 22px; } .account-dialog-header { margin-bottom: 27px; } }

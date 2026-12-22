@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Strata 3D printing systems, materials, and tools.">
   <title>Strata — 3D printing, made precise</title>
-  <link rel="stylesheet" href="./source/style/site.css?v=cart-lucide-2">
-  <link rel="stylesheet" href="./source/style/auth.css?v=firebase-auth-12">
-  <link rel="stylesheet" href="./source/style/cart.css?v=cart-order-5">
+  <link rel="stylesheet" href="./source/style/site.css?v=site-3">
+  <link rel="stylesheet" href="./source/style/auth.css?v=auth-23">
+  <link rel="stylesheet" href="./source/style/cart.css?v=cart-6">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-  <script src="./source/java/animations/navigation.js?v=hero-queue-5" defer></script>
-  <script src="./source/java/theme.js?v=theme-2" defer></script>
+  <script src="./source/java/animations/navigation.js?v=nav-6" defer></script>
+  <script src="./source/java/theme.js?v=theme-4" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <link rel="preload" as="image" href="./assets/images/hero-1.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="./assets/images/hero-2.jpg" fetchpriority="high">
@@ -19,8 +19,8 @@
   <link rel="preload" as="image" href="./assets/images/hero-5.jpg" fetchpriority="high">
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
-  <script src="./source/java/auth/firebase-auth.js?v=firebase-auth-22" defer></script>
-  <script src="./source/java/cart/cart.js?v=cart-order-4" defer></script>
+  <script src="./source/java/auth/firebase-auth.js?v=auth-23" defer></script>
+  <script src="./source/java/cart/cart.js?v=cart-6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#primary-navigation">Skip to navigation</a>
@@ -33,17 +33,17 @@
 
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
         <ul class="nav-list">
-          <li class="nav-item"><a class="nav-link" href="./">Home</a></li>
+
           <li class="nav-item nav-item--dropdown">
-            <a class="nav-trigger" href="./shop.html" aria-haspopup="true" aria-controls="menu-shop">Shop <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></a>
+            <a class="nav-trigger" href="./shop/" aria-haspopup="true" aria-controls="menu-shop">Shop <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></a>
             <div class="dropdown" id="menu-shop" aria-label="Shop menu">
               <div class="dropdown-inner">
                 <p class="dropdown-kicker">Shop Strata</p>
                 <div class="shop-grid" aria-label="Shop categories">
-                  <a class="shop-option" href="./shop.html#parts"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Printed parts</strong><small>Functional pieces</small></span></a>
-                  <a class="shop-option" href="./shop.html#toys"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Desk toys</strong><small>Made to move</small></span></a>
-                  <a class="shop-option" href="./shop.html#accessories"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Accessories</strong><small>Useful every day</small></span></a>
-                  <a class="shop-option" href="./shop.html#all-items"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Browse all</strong><small>See every item</small></span></a>
+                  <a class="shop-option" href="./shop/#parts"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Printed parts</strong><small>Functional pieces</small></span></a>
+                  <a class="shop-option" href="./shop/#toys"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Desk toys</strong><small>Made to move</small></span></a>
+                  <a class="shop-option" href="./shop/#accessories"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Accessories</strong><small>Useful every day</small></span></a>
+                  <a class="shop-option" href="./shop/#all-items"><span class="shop-icon"><img src="./assets/images/part-placeholder.svg" alt=""></span><span><strong>Browse all</strong><small>See every item</small></span></a>
                 </div>
               </div>
             </div>
@@ -54,8 +54,8 @@
               <div class="dropdown-inner">
                 <p class="dropdown-kicker">Discover Strata</p>
                 <div class="dropdown-tiles">
-                  <div class="menu-tile"><strong>About Strata</strong><span>Learn about the Strata way of making</span></div>
-                  <div class="menu-tile"><strong>Stories &amp; guides</strong><span>Ideas, projects, and practical inspiration</span></div>
+                  <a class="menu-tile" href="./our-story/"><strong>Our story</strong><span>Meet the people and ideas behind Strata</span></a>
+                  <a class="menu-tile" href="./our-story/#why"><strong>Why we make</strong><span>Thoughtful objects in small batches</span></a>
                 </div>
               </div>
             </div>
@@ -66,8 +66,8 @@
               <div class="dropdown-inner">
                 <p class="dropdown-kicker">We're here to help</p>
                 <div class="dropdown-tiles">
-                  <div class="menu-tile"><strong>Help center</strong><span>Answers and setup guidance</span></div>
-                  <div class="menu-tile"><strong>Contact</strong><span>Get in touch with the Strata team</span></div>
+                  <a class="menu-tile" href="./support/"><strong>Support</strong><span>Answers, order help, and contact</span></a>
+                  <a class="menu-tile" href="./support/"><strong>Contact</strong><span>Get in touch with the Strata team</span></a>
                 </div>
               </div>
             </div>
@@ -75,13 +75,13 @@
         </ul>
       </nav>
 
-      <div class="header-actions">
-        <a class="cart-link" href="./shop.html#cart" aria-label="Cart, 0 items" title="Cart"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a>
+      <div class="header-actions"><button class="location-select" type="button" data-location-toggle aria-label="Location: United States"><i data-lucide="globe-2" aria-hidden="true"></i><span data-location-label>US</span></button><button class="language-select" type="button" data-language-toggle aria-label="Language: English"><i data-lucide="languages" aria-hidden="true"></i><span data-language-label>EN</span></button>
+        <a class="cart-link" href="./shop/" aria-label="Cart, 0 items" title="Cart"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a>
 
         <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="theme-toggle-sun" data-lucide="sun" aria-hidden="true"></i><span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span><i class="theme-toggle-moon" data-lucide="moon" aria-hidden="true"></i></button>
-        <a class="account-icon" href="#account" aria-label="Account" title="Account">
+        <button class="account-icon" type="button" aria-label="Account" title="Account">
           <i data-lucide="user-round" aria-hidden="true"></i>
-        </a>
+        </button>
       </div>
     </div>
   </header>

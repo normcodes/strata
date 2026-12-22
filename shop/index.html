@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shop Strata printed parts, desk toys, and functional 3D-printed objects.">
+  <title>Shop printed parts and toys — Strata</title>
+  <link rel="stylesheet" href="../source/style/site.css?v=site-3">
+  <link rel="stylesheet" href="../source/style/shop.css?v=shop-7">
+  <link rel="stylesheet" href="../source/style/auth.css?v=auth-23">
+  <link rel="stylesheet" href="../source/style/cart.css?v=cart-6">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="../source/java/animations/navigation.js?v=nav-6" defer></script>
+  <script src="../source/java/theme.js?v=theme-4" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
+  <script src="../source/java/auth/firebase-auth.js?v=auth-23" defer></script>
+  <script src="../source/java/cart/cart.js?v=cart-6" defer></script>
+</head>
+<body class="shop-page" data-base-path="../">
+  <a class="skip-link" href="#primary-navigation">Skip to navigation</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../" aria-label="Strata home"><span class="brand-mark"><img src="../assets/images/strata-logo.png" alt=""></span><span class="brand-wordmark">STRATA</span></a>
+      <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+        <ul class="nav-list">
+
+          <li class="nav-item nav-item--dropdown">
+            <a class="nav-trigger" href="../shop/" aria-haspopup="true" aria-controls="menu-shop">Shop <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></a>
+            <div class="dropdown" id="menu-shop" aria-label="Shop menu"><div class="dropdown-inner"><p class="dropdown-kicker">Shop Strata</p><div class="shop-grid">
+              <a class="shop-option" href="#parts"><span class="shop-icon"><img src="../assets/images/part-placeholder.svg" alt=""></span><span><strong>Printed parts</strong><small>Functional pieces</small></span></a>
+              <a class="shop-option" href="#toys"><span class="shop-icon"><img src="../assets/images/part-placeholder.svg" alt=""></span><span><strong>Desk toys</strong><small>Made to move</small></span></a>
+              <a class="shop-option" href="#accessories"><span class="shop-icon"><img src="../assets/images/part-placeholder.svg" alt=""></span><span><strong>Accessories</strong><small>Useful every day</small></span></a>
+              <a class="shop-option" href="#all-items"><span class="shop-icon"><img src="../assets/images/part-placeholder.svg" alt=""></span><span><strong>Browse all</strong><small>See every item</small></span></a>
+            </div></div></div>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="./#explore">Explore</a></li>
+          <li class="nav-item"><a class="nav-link" href="./#support">Support</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions"><button class="location-select" type="button" data-location-toggle aria-label="Location: United States"><i data-lucide="globe-2" aria-hidden="true"></i><span data-location-label>US</span></button><button class="language-select" type="button" data-language-toggle aria-label="Language: English"><i data-lucide="languages" aria-hidden="true"></i><span data-language-label>EN</span></button><a class="cart-link" href="../shop/" aria-label="Cart, 0 items" title="Cart"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="theme-toggle-sun" data-lucide="sun" aria-hidden="true"></i><span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span><i class="theme-toggle-moon" data-lucide="moon" aria-hidden="true"></i></button><button class="account-icon" type="button" aria-label="Account" title="Account"><i data-lucide="user-round" aria-hidden="true"></i></button></div>
+    </div>
+  </header>
+
+  <main class="shop-main" id="all-items">
+    <section class="shop-intro"><p class="hero-eyebrow">The Strata store</p><h1>Printed objects with a purpose.</h1><p>Small-batch parts, desk toys, and useful pieces made for people who like good ideas in physical form.</p></section>
+    <section class="catalog-section" id="parts"><div class="catalog-heading"><div><p class="dropdown-kicker">Printed parts &amp; toys</p><h2>Pick something made.</h2></div><span class="catalog-count">16 items</span></div><div class="items-grid" data-items-grid data-items-settings="../config/items.json?v=items-2" aria-live="polite"></div></section>
+    <section class="catalog-anchor" id="toys" aria-hidden="true"></section>
+    <section class="catalog-anchor" id="accessories" aria-hidden="true"></section>
+  </main>
+</body>
+</html>
