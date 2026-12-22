@@ -30,8 +30,7 @@
       <button class="account-close" type="button" aria-label="Close account dialog" data-account-close><i data-lucide="x" aria-hidden="true"></i></button>
       <div class="account-dialog-header">
         <p class="account-kicker">Your Strata account</p>
-        <h2 id="account-title">Account</h2>
-        <p class="account-subtitle">Save your details and keep your account ready for future orders.</p>
+        <h2 id="account-title">Sign in / Create account</h2>
       </div>
       <div class="account-view account-view--signed-out">
         <form class="account-form" data-email-form>
@@ -52,7 +51,6 @@
           <div class="otp-actions"><button class="account-submit" type="button" data-verify-otp hidden>Verify code</button><button class="account-switch" type="button" data-resend-otp disabled>Resend code</button></div>
           <form class="set-password-form" data-set-password-form hidden><label>Set a password for later<input type="password" name="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required></label><button class="account-submit" type="submit">Save password</button></form>
         </section>
-        <button class="account-switch" type="button" data-account-mode>New here? Create an account</button>
       </div>
       <div class="account-view account-view--signed-in" hidden>
         <div class="account-profile-summary account-profile-summary--email"><div class="account-avatar" data-avatar> S </div><div><strong data-user-email>you@example.com</strong><span>Signed in to Strata</span></div></div>
@@ -189,7 +187,7 @@
     resendOtpButton.textContent = seconds > 0 ? `Resend code in ${seconds}s` : activeCode ? "Resend code" : "Send new code";
     if (seconds > 0) { window.clearTimeout(otpTimer); otpTimer = window.setTimeout(renderOtpCooldown, 1000); }
   };
-  const showOtpPanel = (show) => { otpPanel.hidden = !show; emailForm.hidden = show; passwordlessOptions.hidden = true; modal.querySelector("[data-account-mode]").hidden = show; if (show) { renderOtpCooldown(); otpEmail.focus(); } };
+  const showOtpPanel = (show) => { otpPanel.hidden = !show; emailForm.hidden = show; passwordlessOptions.hidden = true; if (show) { renderOtpCooldown(); otpEmail.focus(); } };
   const sendOtp = async (forceResend = false) => {
     const email = otpEmail.value.trim().toLowerCase();
     if (!email || !email.includes("@")) { setStatus("Enter a valid email address first.", true); return; }
@@ -256,7 +254,7 @@
     signedOutView.hidden = Boolean(user);
     signedInView.hidden = !user;
     if (!user) { emailForm.hidden = false; passwordlessOptions.hidden = true; otpPanel.hidden = true; passwordField.hidden = true; passwordlessHint.hidden = true; }
-    title.textContent = user ? "Your Strata account" : "Account";
+    title.textContent = user ? "" : "Sign in / Create account";
     if (user) {
       profileForm.hidden = true;
       if (settingsPanel) settingsPanel.hidden = true;
@@ -317,14 +315,7 @@
     localStorage.removeItem(otpStateKey); const otpUser = { email, displayName: "", photoURL: "", isOtpUser: true }; if (!(await enforceAccountStatus(otpUser))) return; renderUser(otpUser); setStatus("Email verified. You are signed in passwordlessly."); setPasswordForm.hidden = false; setPasswordForm.elements.password.focus();
   });
   setPasswordForm.addEventListener("submit", async (event) => { event.preventDefault(); const password = setPasswordForm.elements.password.value; if (!supabaseClient || password.length < 6) { setStatus("Use at least 6 characters for your password.", true); return; } const { error } = await supabaseClient.auth.updateUser({ password }); if (error) { setStatus(error.message, true); return; } setPasswordForm.hidden = true; setStatus("Password saved. You can use it for later email sign-ins."); });
-  modal.querySelector("[data-account-mode]").addEventListener("click", () => {
-    passwordlessOptions.hidden = true; emailForm.hidden = false;
-    accountMode = accountMode === "signin" ? "signup" : "signin";
-    emailForm.querySelector("button").textContent = accountMode === "signin" ? "Sign in or create account" : "Create account";
-    modal.querySelector("[data-account-mode]").textContent = accountMode === "signin" ? "New here? Create an account" : "Already have an account? Sign in";
-    emailForm.elements.password.autocomplete = accountMode === "signin" ? "current-password" : "new-password";
-    setStatus();
-  });
+  const resetEmailEntry = () => { passwordlessOptions.hidden = true; emailForm.hidden = false; };
 
   editProfileButton?.addEventListener("click", () => {
     if (settingsPanel) settingsPanel.hidden = true;
