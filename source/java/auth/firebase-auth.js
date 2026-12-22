@@ -37,7 +37,7 @@
         <form class="account-form" data-email-form>
           <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
           <label class="password-field" data-password-field hidden>Password<input name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
-          <p class="passwordless-hint" data-passwordless-hint hidden>Don't want to use a password? <button class="inline-link" type="button" data-passwordless-mode>Use passwordless sign-in</button></p>
+          <p class="passwordless-hint" data-passwordless-hint hidden>Don't want to use a password? <button class="inline-link" type="button" data-passwordless-mode>See other options</button></p>
           <button class="account-submit" type="submit">Continue with email</button>
         </form>
         <div class="auth-divider"><span>or</span></div>
@@ -342,8 +342,11 @@
     if (settingsPanel) settingsPanel.hidden = !settingsPanel.hidden;
   });
 
+  const revealEmailOptions = (focusPassword = false) => { const hasEmail = emailForm.elements.email.value.trim().includes("@"); if (!hasEmail) return false; passwordField.hidden = false; passwordlessHint.hidden = false; emailForm.elements.password.required = true; if (focusPassword) emailForm.elements.password.focus(); return true; };
   emailForm.elements.email.addEventListener("input", () => { passwordField.hidden = true; passwordlessHint.hidden = true; emailForm.elements.password.required = false; });
-  emailForm.elements.email.addEventListener("keydown", (event) => { if (event.key !== "Enter") return; event.preventDefault(); const hasEmail = emailForm.elements.email.value.trim().includes("@"); if (!hasEmail) { setStatus("Enter a valid email address first.", true); return; } passwordField.hidden = false; passwordlessHint.hidden = false; emailForm.elements.password.required = true; emailForm.elements.password.focus(); });
+  emailForm.elements.email.addEventListener("blur", () => { revealEmailOptions(false); });
+  emailForm.elements.email.addEventListener("change", () => { revealEmailOptions(false); });
+  emailForm.elements.email.addEventListener("keydown", (event) => { if (event.key !== "Enter") return; event.preventDefault(); if (!revealEmailOptions(true)) setStatus("Enter a valid email address first.", true); });
   emailForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     setBusy(true);
