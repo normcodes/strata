@@ -30,7 +30,7 @@
       <button class="account-close" type="button" aria-label="Close account dialog" data-account-close><i data-lucide="x" aria-hidden="true"></i></button>
       <div class="account-dialog-header">
         <p class="account-kicker">Your Strata account</p>
-        <h2 id="account-title">Sign in to Strata</h2>
+        <h2 id="account-title">Account</h2>
         <p class="account-subtitle">Save your details and keep your account ready for future orders.</p>
       </div>
       <div class="account-view account-view--signed-out">
@@ -256,7 +256,7 @@
     signedOutView.hidden = Boolean(user);
     signedInView.hidden = !user;
     if (!user) { emailForm.hidden = false; passwordlessOptions.hidden = true; otpPanel.hidden = true; passwordField.hidden = true; passwordlessHint.hidden = true; }
-    title.textContent = user ? "Your Strata account" : "Sign in to Strata";
+    title.textContent = user ? "Your Strata account" : "Account";
     if (user) {
       profileForm.hidden = true;
       if (settingsPanel) settingsPanel.hidden = true;
