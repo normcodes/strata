@@ -11,7 +11,7 @@
     button.title = dark ? "Switch to light mode" : "Switch to dark mode";
     button.dataset.theme = dark ? "dark" : "light";
   };
-  let savedTheme = "light";
+  let savedTheme = document.body.dataset.themeDefault || "light";
   try { savedTheme = localStorage.getItem(storageKey) || "light"; } catch (error) { /* use light mode */ }
   applyTheme(savedTheme === "dark" ? "dark" : "light");
   button.addEventListener("click", () => {

@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Strata Order preview for printed objects, delivery details, and placeholder payment methods.">
-  <title>Order preview — Strata</title>
+  <meta name="description" content="Complete your Strata order with delivery and payment details.">
+  <title>Complete your order — Strata</title>
   <link rel="stylesheet" href="./source/style/site.css?v=cart-lucide-2">
   <link rel="stylesheet" href="./source/style/auth.css?v=firebase-auth-12">
-  <link rel="stylesheet" href="./source/style/cart.css?v=cart-order-5">
+  <link rel="stylesheet" href="./source/style/cart.css?v=checkout-premium-1">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="./source/java/animations/navigation.js?v=hero-queue-5" defer></script>
-  <script src="./source/java/theme.js?v=theme-2" defer></script>
+  <script src="./source/java/theme.js?v=theme-3" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
   <script src="./source/java/auth/firebase-auth.js?v=firebase-auth-22" defer></script>
   <script src="./source/java/cart/cart.js?v=cart-order-4" defer></script>
 </head>
-<body class="checkout-page">
+<body class="checkout-page theme-dark" data-theme-default="dark">
   <a class="skip-link" href="#checkout-main">Skip to checkout</a>
   <header class="site-header">
     <div class="header-inner">
@@ -27,7 +27,7 @@
   </header>
   <main class="checkout-main" id="checkout-main">
     <div class="checkout-shell">
-      <header class="checkout-header"><p class="hero-eyebrow">Order</p><h1>Order</h1><p>Choose your details and payment method. This is a preview and no payment is processed.</p></header>
+      <header class="checkout-header"><p class="hero-eyebrow">Checkout</p><h1>Complete your order</h1><p>Review your selection, choose delivery, and finish your order securely.</p></header>
       <div class="checkout-grid">
         <section class="checkout-card checkout-items-card"><div class="checkout-card-heading"><div><p class="checkout-section-kicker">Your selection</p><h2>Items</h2></div><span class="checkout-count" data-checkout-count></span></div><div data-checkout-items></div><div class="checkout-total"><span>Order total</span><strong data-checkout-total>Total pending</strong></div></section>
         <div class="checkout-side">
@@ -56,11 +56,9 @@
               <div class="payment-panel payment-panel--paypal" id="payment-panel-paypal" role="tabpanel" data-payment-panel="paypal" hidden><i data-lucide="wallet-cards" aria-hidden="true"></i><strong>PayPal</strong><p>PayPal will be available here when payments are enabled.</p></div>
               <p class="pay-person-note" data-pay-person-note hidden>Pay in person is enabled for this store. Selecting it will create an order number; no payment is submitted here.</p>
               <button class="placeholder-pay-button" type="button" data-placeholder-pay><span class="lock-icon" aria-hidden="true"><i data-lucide="lock-keyhole"></i></span><span data-pay-button-label>Pay</span><strong data-pay-button-price>Total pending</strong></button>
-              <p class="payment-placeholder-note">Preview only. No payment is processed. Receipt summaries expire automatically after 7 days.</p>
               <section class="transaction-receipt" data-transaction-receipt hidden aria-live="polite"><div><i data-lucide="receipt" aria-hidden="true"></i><strong>Transaction receipt</strong></div><p>Order number: <b data-receipt-order-number></b></p><small data-receipt-expiry></small></section>
             </form>
           </details>
-          <p class="checkout-placeholder">Delivery calculation is a placeholder. When Strata delivery zones and pricing are configured, this step can use your location and delivery address to calculate an estimate.</p>
         </div>
       </div>
     </div>
