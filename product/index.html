@@ -5,32 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Configure a Strata printed object.">
   <title>Product — Strata</title>
-  <link rel="stylesheet" href="../source/style/site.css?v=site-4">
-  <link rel="stylesheet" href="../source/style/shop.css?v=shop-7">
-  <link rel="stylesheet" href="../source/style/auth.css?v=auth-24">
-  <link rel="stylesheet" href="../source/style/cart.css?v=cart-7">
+  <link rel="stylesheet" href="../source/style/site.css?v=site-5">
+  <link rel="stylesheet" href="../source/style/shop.css?v=shop-8">
+  <link rel="stylesheet" href="../source/style/auth.css?v=auth-25">
+  <link rel="stylesheet" href="../source/style/cart.css?v=cart-8">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-  <script src="../source/java/theme.js?v=theme-5" defer></script>
+  <script src="../source/java/theme.js?v=theme-6" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
-  <script src="../source/java/auth/firebase-auth.js?v=auth-24" defer></script>
-  <script src="../source/java/cart/cart.js?v=cart-7" defer></script>
+  <script src="../source/java/auth/firebase-auth.js?v=auth-25" defer></script>
+  <script src="../source/java/cart/cart.js?v=cart-8" defer></script>
 </head>
 <body class="product-page" data-base-path="../">
   <header class="site-header"><div class="header-inner"><a class="brand" href="../" aria-label="Strata home"><span class="brand-mark"><img src="../assets/images/strata-logo.png" alt=""></span><span class="brand-wordmark">STRATA</span></a><nav class="primary-nav" aria-label="Main navigation"><ul class="nav-list"><li class="nav-item"><a class="nav-link" href="../shop/">Shop</a></li><li class="nav-item"><a class="nav-link" href="../product/">Product</a></li></ul></nav><div class="header-actions"><button class="location-select" type="button" data-location-toggle aria-label="Location: United States"><i data-lucide="globe-2" aria-hidden="true"></i><span data-location-label>US</span></button><button class="language-select" type="button" data-language-toggle aria-label="Language: English"><i data-lucide="languages" aria-hidden="true"></i><span data-language-label>EN</span></button><a class="cart-link" href="../shop/" aria-label="Cart, 0 items"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><i data-lucide="sun" aria-hidden="true"></i><span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span><i data-lucide="moon" aria-hidden="true"></i></button><button class="account-icon" type="button" aria-label="Account" title="Account"><i data-lucide="user-round" aria-hidden="true"></i></button></div></div></header>
   <main class="product-main"><a class="product-back" href="../shop/">← Back to shop</a><section class="product-detail" data-product-detail><p>Loading product…</p></section></main>
   <script>
-    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const requested = new URLSearchParams(location.search).get('item');
-    Promise.all([fetch('../config/items.json?v=items-3').then((r) => r.json()), fetch('../config/filaments.json?v=filament-catalog-3').then((r) => r.json())]).then(([itemsData, filamentData]) => {
-      const item = (itemsData.items || []).find((entry) => entry.text === requested) || itemsData.items?.[0];
-      const root = document.querySelector('[data-product-detail]');
-      if (!item) { root.innerHTML = '<p>Product not found.</p>'; return; }
-      root.innerHTML = `<div class="product-copy"><p class="hero-eyebrow">Customize your item</p><h1>${esc(item.text)}</h1><p class="product-description">${esc(item.description)}</p><strong class="product-price">$${Number(item.price).toFixed(2)}</strong><div class="product-page-options"><div class="product-color-heading"><span>Color</span><strong data-selected-color>${esc(filamentData.filaments?.[0]?.color || 'Choose a color')}</strong></div><div class="product-filament-grid" role="radiogroup" aria-label="Available colors">${(filamentData.filaments || []).map((f, i) => `<button type="button" class="product-filament-choice${i === 0 ? ' is-selected' : ''}" data-color="${esc(f.color)}" data-surcharge="${f.surcharge || 0}" style="--filament-hex:${f.hex}" title="${esc(f.color)}${f.surcharge ? ` · +$${Number(f.surcharge).toFixed(2)}` : ''}" aria-label="${esc(f.color)}"><span></span><b>${esc(f.color)}</b>${f.surcharge ? `<small>+$${Number(f.surcharge).toFixed(2)}</small>` : ''}</button>`).join('')}</div><label class="product-quantity-label">Quantity<input type="number" min="1" value="1" data-product-quantity></label><button type="button" class="cart-button product-add" data-product-add>Add to cart</button></div></div><div class="product-image"><img src="../assets/images/${encodeURIComponent(item.image)}" alt="${esc(item.text)}"></div>`;
-      root.querySelectorAll('.product-filament-choice').forEach((button) => button.addEventListener('click', () => { root.querySelectorAll('.product-filament-choice').forEach((other) => other.classList.remove('is-selected')); button.classList.add('is-selected'); root.querySelector('[data-selected-color]').textContent = button.dataset.color; }));
-      root.querySelector('[data-product-add]').addEventListener('click', () => { const selected = root.querySelector('.product-filament-choice.is-selected'); const quantity = Math.max(1, Number(root.querySelector('[data-product-quantity]').value) || 1); const cart = JSON.parse(localStorage.getItem('strata-cart-v1') || '[]'); const id = `${item.text}-${selected.dataset.color}`; const existing = cart.find((entry) => entry.id === id); if (existing) existing.quantity += quantity; else cart.push({ id, name: item.text, image: new URL(`../assets/images/${item.image}`, document.baseURI).href, size: item.size || 'medium', price: Number(item.price) + Number(selected.dataset.surcharge || 0), color: selected.dataset.color, finish: selected.dataset.color === 'PETG Matte' ? 'PETG Matte' : 'PLA', quantity }); localStorage.setItem('strata-cart-v1', JSON.stringify(cart)); root.querySelector('[data-product-add]').textContent = 'Added to cart'; });
-    }).catch(() => { document.querySelector('[data-product-detail]').textContent = 'Product could not be loaded.'; });
+    window.addEventListener("DOMContentLoaded", async () => {
+      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
+      const slugify = (value) => String(value || "printed-item").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const requested = new URLSearchParams(location.search).get("item");
+      const root = document.querySelector("[data-product-detail]");
+      const client = window.strataSupabaseClient;
+      try {
+        const [itemsResponse, fallbackFilaments] = await Promise.all([
+          fetch("../config/items.json?v=items-4").then((response) => response.json()),
+          fetch("../config/filaments.json?v=filament-fallback-4").then((response) => response.json()).catch(() => ({ filaments: [] }))
+        ]);
+        const item = (itemsResponse.items || []).find((entry) => entry.text === requested) || itemsResponse.items?.[0];
+        if (!item) { root.innerHTML = "<p>Product not found.</p>"; return; }
+        const productSlug = item.slug || slugify(item.text);
+        const [filamentsResult, inventoryResult] = await Promise.all([
+          client ? client.from("filaments").select("color, hex, status, material, surcharge, restock_eta, restock_interval_days").order("id", { ascending: true }).limit(100) : Promise.resolve({ data: null }),
+          client ? client.from("product_inventory").select("stock, out_of_stock_eta, restock_interval_days").eq("product_slug", productSlug).limit(1).maybeSingle() : Promise.resolve({ data: null })
+        ]);
+        const filaments = filamentsResult?.data?.length ? filamentsResult.data : (fallbackFilaments.filaments || []);
+        const inventory = inventoryResult?.data || { stock: Number.isFinite(Number(item.stock)) ? Number(item.stock) : 1, out_of_stock_eta: item.outOfStockEta || null, restock_interval_days: item.restockIntervalDays || 14 };
+        const images = Array.isArray(item.images) && item.images.length ? item.images : [item.image];
+        const firstFilament = filaments[0] || { color: "Choose a color", hex: "#87948b", surcharge: 0, status: "inStock" };
+        const stock = Number(inventory.stock || 0);
+        const outOfStock = stock <= 0;
+        root.innerHTML = `<div class="product-gallery"><div class="product-gallery-frame"><div class="product-gallery-track" data-gallery-track>${images.map((image, index) => `<img class="${index === 0 ? "is-active" : ""}" src="../assets/images/${encodeURIComponent(image)}" alt="${esc(item.text)} view ${index + 1}" loading="${index === 0 ? "eager" : "lazy"}">`).join("")}</div>${images.length > 1 ? '<button class="product-gallery-arrow product-gallery-arrow--prev" type="button" aria-label="Previous product image"><i data-lucide="chevron-left"></i></button><button class="product-gallery-arrow product-gallery-arrow--next" type="button" aria-label="Next product image"><i data-lucide="chevron-right"></i></button><div class="product-gallery-dots" role="tablist" aria-label="Product images"></div>' : ""}</div><div class="product-gallery-caption"><span>${images.length} view${images.length === 1 ? "" : "s"}</span><span>${outOfStock ? "Made to order" : "Ready to configure"}</span></div></div><div class="product-configurator"><p class="hero-eyebrow">Customize your item</p><h1>${esc(item.text)}</h1><p class="product-description">${esc(item.description)}</p><div class="product-option-card"><div class="product-color-heading"><span>Color</span><strong data-selected-color>${esc(firstFilament.color)}</strong></div><div class="product-filament-grid" role="radiogroup" aria-label="Available colors">${filaments.map((filament, index) => `<button type="button" class="product-filament-choice${index === 0 ? " is-selected" : ""}${filament.status === "outOfStock" ? " is-out-of-stock" : ""}" data-color="${esc(filament.color)}" data-surcharge="${Number(filament.surcharge || 0)}" data-status="${esc(filament.status || "inStock")}" style="--filament-hex:${filament.hex || "#87948b"}" title="${esc(filament.color)}${Number(filament.surcharge || 0) ? ` · +$${Number(filament.surcharge).toFixed(2)}` : ""}" aria-label="${esc(filament.color)}" ${filament.status === "outOfStock" ? "disabled" : ""}><span></span><b>${esc(filament.color)}</b>${Number(filament.surcharge || 0) ? `<small>+$${Number(filament.surcharge).toFixed(2)}</small>` : ""}</button>`).join("")}</div><label class="product-quantity-label">Quantity<input type="number" min="1" value="1" data-product-quantity></label><p class="product-stock-status${outOfStock ? " is-out-of-stock" : ""}" data-stock-status>${outOfStock ? `Out of stock${inventory.out_of_stock_eta ? ` · estimated restock ${new Date(`${inventory.out_of_stock_eta}T12:00:00`).toLocaleDateString()}` : ""}` : `${stock} available`}</p></div></div><div class="product-buy-bar"><div><strong data-bar-name>${esc(item.text)}</strong><span data-bar-price>$${Number(item.price).toFixed(2)}</span></div><div class="product-buy-actions"><button type="button" class="product-bar-button product-add cart-button" data-product-add ${outOfStock ? "disabled" : ""}>Add to cart</button><button type="button" class="product-bar-button product-buy-now" data-product-buy-now ${outOfStock ? "disabled" : ""}>Buy now</button></div></div>`;
+        const galleryImages = [...root.querySelectorAll(".product-gallery-track img")];
+        let galleryIndex = 0;
+        const showImage = (index) => { if (!galleryImages.length) return; galleryIndex = (index + galleryImages.length) % galleryImages.length; galleryImages.forEach((image, imageIndex) => image.classList.toggle("is-active", imageIndex === galleryIndex)); root.querySelectorAll(".product-gallery-dots button").forEach((dot, dotIndex) => dot.classList.toggle("is-active", dotIndex === galleryIndex)); };
+        const dots = root.querySelector(".product-gallery-dots");
+        galleryImages.forEach((_, index) => { const dot = document.createElement("button"); dot.type = "button"; dot.setAttribute("aria-label", `Show product image ${index + 1}`); dot.className = index === 0 ? "is-active" : ""; dot.addEventListener("click", () => showImage(index)); dots?.append(dot); });
+        root.querySelector(".product-gallery-arrow--prev")?.addEventListener("click", () => showImage(galleryIndex - 1));
+        root.querySelector(".product-gallery-arrow--next")?.addEventListener("click", () => showImage(galleryIndex + 1));
+        if (galleryImages.length > 1) window.setInterval(() => showImage(galleryIndex + 1), 5200);
+        const selectedColor = root.querySelector("[data-selected-color]");
+        const barPrice = root.querySelector("[data-bar-price]");
+        const selected = () => root.querySelector(".product-filament-choice.is-selected");
+        const updatePrice = () => { const total = Number(item.price) + Number(selected()?.dataset.surcharge || 0); barPrice.textContent = `$${total.toFixed(2)}`; };
+        root.querySelectorAll(".product-filament-choice:not(:disabled)").forEach((choice) => choice.addEventListener("click", () => { root.querySelectorAll(".product-filament-choice").forEach((other) => other.classList.remove("is-selected")); choice.classList.add("is-selected"); selectedColor.textContent = choice.dataset.color; updatePrice(); }));
+        const addToCart = () => { const color = selected(); const quantity = Math.max(1, Number(root.querySelector("[data-product-quantity]").value) || 1); const cart = JSON.parse(localStorage.getItem("strata-cart-v1") || "[]"); const id = `${productSlug}-${color?.dataset.color || "default"}`; const existing = cart.find((entry) => entry.id === id); const price = Number(item.price) + Number(color?.dataset.surcharge || 0); if (existing) existing.quantity += quantity; else cart.push({ id, name: item.text, image: new URL(`../assets/images/${item.image}`, document.baseURI).href, size: item.size || "medium", price, color: color?.dataset.color || "Default", finish: color?.dataset.color === "PETG Matte" ? "PETG Matte" : "PLA", quantity }); localStorage.setItem("strata-cart-v1", JSON.stringify(cart)); const count = cart.reduce((total, entry) => total + Number(entry.quantity || 0), 0); document.querySelectorAll("[data-cart-count]").forEach((counter) => { counter.textContent = String(count); counter.closest("[aria-label]")?.setAttribute("aria-label", `Cart, ${count} items`); }); window.dispatchEvent(new Event("strata-cart-updated")); };
+        root.querySelector("[data-product-add]")?.addEventListener("click", (event) => { addToCart(); event.currentTarget.textContent = "Added"; window.setTimeout(() => { event.currentTarget.textContent = "Add to cart"; }, 1400); });
+        root.querySelector("[data-product-buy-now]")?.addEventListener("click", () => { addToCart(); window.location.assign("../checkout/"); });
+        updatePrice();
+        window.lucide?.createIcons();
+      } catch (error) { console.error("Strata product page:", error); root.innerHTML = "<p>Product could not be loaded.</p>"; }
+    });
   </script>
 </body>
 </html>

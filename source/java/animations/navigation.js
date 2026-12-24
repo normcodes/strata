@@ -88,10 +88,20 @@
       if (!response.ok) throw new Error(`Unable to load ${path}`);
       return response.json();
     });
-    Promise.all([loadJson(itemsGrid.dataset.itemsSettings), loadJson(`${basePath}config/filaments.json?v=filament-controls-2`)])
-      .then(([settings, filamentSettings]) => {
+    const loadFilaments = async () => {
+      const fallback = loadJson(`${basePath}config/filaments.json?v=filament-fallback-4`).then((settings) => settings.filaments || []);
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        if (window.strataSupabaseClient) {
+          const { data, error } = await window.strataSupabaseClient.from("filaments").select("color, hex, status, material, surcharge, restock_eta, restock_interval_days").order("id", { ascending: true }).limit(100);
+          if (!error && data?.length) return data;
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 100));
+      }
+      return fallback;
+    };
+    Promise.all([loadJson(itemsGrid.dataset.itemsSettings), loadFilaments()])
+      .then(([settings, filaments]) => {
         const items = Array.isArray(settings.items) ? settings.items : [];
-        const filaments = Array.isArray(filamentSettings.filaments) ? filamentSettings.filaments : [];
         itemsGrid.replaceChildren(...items.map((item) => {
           const card = document.createElement("article");
           card.className = "item-card";

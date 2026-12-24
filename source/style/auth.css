@@ -246,3 +246,22 @@ body.theme-dark .account-page-settings-form input { border-color: #454a4b; backg
 body.theme-dark .account-setting-actions { border-color: #34383a; }
 body.theme-dark .account-setting-actions span { color: #aeb4b0; }
 @media (max-width: 600px) { .account-page-settings-form { grid-template-columns: 1fr; } .account-page-settings-form .account-submit { width: max-content; padding: 0 18px; } .account-setting-actions { align-items: flex-start; flex-direction: column; } }
+
+/* Inventory and filament management */
+.admin-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.admin-inventory-form, .admin-filament-form { display: grid; gap: 13px; margin-top: 14px; padding: 16px; border: 1px solid #e1e9e3; border-radius: 11px; background: #f8fbf8; }
+.admin-inventory-form h3, .admin-filament-form h3 { margin: 0; color: #32483a; font-size: 12px; }
+.admin-inventory-form label, .admin-filament-form label { display: grid; gap: 5px; color: #516057; font-size: 10px; font-weight: 750; }
+.admin-inventory-form input, .admin-inventory-form select, .admin-filament-form input, .admin-filament-form select { width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid #d6e1d9; border-radius: 5px; outline: 0; background: #fff; color: #19221c; font: inherit; font-size: 12px; }
+.admin-inventory-form .admin-primary-button, .admin-filament-form .admin-primary-button { justify-self: start; border: 0; background: var(--green); color: #fff; }
+.admin-inventory-summary { display: grid; gap: 7px; margin-top: 14px; }
+.admin-inventory-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid #e1e9e3; border-radius: 9px; background: #fff; }
+.admin-inventory-row strong { color: #26372b; font-size: 11px; }
+.admin-inventory-row span { color: #718078; font-size: 10px; text-align: right; }
+body.theme-dark .admin-inventory-form, body.theme-dark .admin-filament-form { border-color: #34383a; background: #121415; }
+body.theme-dark .admin-inventory-form h3, body.theme-dark .admin-filament-form h3, body.theme-dark .admin-inventory-row strong { color: #e0e4e1; }
+body.theme-dark .admin-inventory-form label, body.theme-dark .admin-filament-form label { color: #b8c0bb; }
+body.theme-dark .admin-inventory-form input, body.theme-dark .admin-inventory-form select, body.theme-dark .admin-filament-form input, body.theme-dark .admin-filament-form select { border-color: #454a4b; background: #1b1d1e; color: #f0f1f0; }
+body.theme-dark .admin-inventory-row { border-color: #34383a; background: #1b1d1e; }
+body.theme-dark .admin-inventory-row span { color: #aeb4b0; }
+@media (max-width: 620px) { .admin-inventory-row { align-items: flex-start; flex-direction: column; } .admin-inventory-row span { text-align: left; } }
