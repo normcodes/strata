@@ -296,13 +296,275 @@ body.theme-dark .admin-inventory-row span { color: #aeb4b0; }
 .admin-payment-mode > div:first-child { display: grid; gap: 4px; }
 .admin-payment-mode strong { color: #26372b; font-size: 12px; }
 .admin-payment-mode small { color: #718078; font-size: 10px; }
-.admin-payment-mode-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; min-width: min(100%, 390px); }
-.admin-payment-mode-buttons button { min-height: 36px; padding: 0 10px; border: 1px solid #cddbd0; border-radius: 7px; background: #fff; color: #385441; font-size: 10px; font-weight: 800; cursor: pointer; }
-.admin-payment-mode-buttons button:hover { border-color: #8caf96; background: #f1f8f2; }
-.admin-payment-mode-buttons button.is-selected { border-color: var(--green); background: var(--green); color: #fff; box-shadow: 0 0 0 2px rgba(10,170,79,.12); }
 body.theme-dark .admin-payment-mode { border-color: #34383a; background: #121415; }
 body.theme-dark .admin-payment-mode strong { color: #e0e4e1; }
 body.theme-dark .admin-payment-mode small { color: #aeb4b0; }
-body.theme-dark .admin-payment-mode-buttons button { border-color: #454a4b; background: #1b1d1e; color: #d4d9d6; }
-body.theme-dark .admin-payment-mode-buttons button.is-selected { border-color: var(--green); background: var(--green); color: #fff; }
-@media (max-width: 700px) { .admin-payment-mode { align-items: stretch; flex-direction: column; } .admin-payment-mode-buttons { width: 100%; min-width: 0; } .admin-page-modal .admin-dialog { padding: 48px 16px 80px; } }
+
+
+/* Polished management workspace refresh */
+.admin-page-modal .admin-dialog {
+  color: #1d2320;
+}
+.admin-page-modal .admin-header {
+  margin-bottom: 10px;
+}
+.admin-page-modal .admin-header h2 {
+  color: #171b19;
+  font-weight: 650;
+}
+.admin-page-modal .account-kicker {
+  color: #69736e;
+}
+.admin-page-modal .admin-description {
+  max-width: 610px;
+  color: #69736e;
+  font-size: 13px;
+}
+.admin-tabs {
+  gap: 8px;
+  margin-top: 30px;
+}
+.admin-tab {
+  border-color: #dfe4e1;
+  border-radius: 14px;
+  background: #fff;
+  color: #6c7670;
+  box-shadow: 0 5px 16px rgba(20, 28, 23, .035);
+}
+.admin-tab:hover {
+  border-color: #aeb8b2;
+  background: #fafcfb;
+}
+.admin-tab.is-selected {
+  border-color: #929d97;
+  background: #edf0ee;
+  color: #1d2822;
+  box-shadow: none;
+}
+.admin-panel-heading strong,
+.admin-account-controls h3,
+.admin-inventory-form h3,
+.admin-filament-form h3 {
+  color: #202823;
+}
+.admin-panel-heading small,
+.admin-payment-mode small,
+.admin-description,
+.admin-table th,
+.admin-filter,
+.admin-inventory-form label,
+.admin-filament-form label {
+  color: #707a74;
+}
+.admin-table-wrap,
+.admin-inventory-form,
+.admin-filament-form,
+.admin-inside-form,
+.admin-payment-mode {
+  border-color: #e0e5e2;
+  background: #fbfcfb;
+  box-shadow: 0 8px 24px rgba(20, 28, 23, .035);
+}
+.admin-table th {
+  background: #f1f4f2;
+}
+.admin-table td {
+  border-color: #e8ece9;
+  color: #35403a;
+}
+.admin-account-controls input,
+.admin-account-controls textarea,
+.admin-inventory-form input,
+.admin-inventory-form select,
+.admin-filament-form input,
+.admin-filament-form select,
+.admin-inside-form input,
+.admin-inside-form select {
+  min-height: 42px;
+  border: 1px solid #d6ddd8;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2822;
+  box-shadow: inset 0 1px 2px rgba(15, 25, 19, .025);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.admin-account-controls textarea {
+  min-height: 92px;
+  padding: 11px 12px;
+}
+.admin-account-controls input:focus,
+.admin-account-controls textarea:focus,
+.admin-inventory-form input:focus,
+.admin-inventory-form select:focus,
+.admin-filament-form input:focus,
+.admin-filament-form select:focus,
+.admin-inside-form input:focus,
+.admin-inside-form select:focus {
+  border-color: #77847c;
+  box-shadow: 0 0 0 3px rgba(93, 108, 99, .13);
+}
+.admin-refresh,
+.admin-primary-button,
+.admin-action-row button {
+  min-height: 40px;
+  border-color: #d2dad4;
+  border-radius: 10px;
+  background: #fff;
+  color: #35423a;
+}
+.admin-primary-button,
+.admin-inside-form .admin-primary-button,
+.admin-inventory-form .admin-primary-button,
+.admin-filament-form .admin-primary-button {
+  background: #27332b;
+  color: #fff;
+}
+.admin-primary-button:hover,
+.admin-inside-form .admin-primary-button:hover,
+.admin-inventory-form .admin-primary-button:hover,
+.admin-filament-form .admin-primary-button:hover {
+  background: #111914;
+}
+.admin-payment-mode {
+  align-items: center;
+  border-radius: 14px;
+}
+.admin-payment-mode strong {
+  color: #202923;
+  font-size: 13px;
+}
+.admin-payment-cycle {
+  display: inline-flex;
+  min-width: 210px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid #cbd4ce;
+  border-radius: 12px;
+  background: #fff;
+  color: #263229;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.admin-payment-cycle:hover {
+  border-color: #7f8b83;
+  background: #f7f9f8;
+  transform: translateY(-1px);
+}
+.admin-payment-cycle span {
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-payment-cycle small {
+  color: #78837d;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-payment-cycle svg {
+  width: 16px;
+  height: 16px;
+  color: #59665e;
+}
+.admin-live-dot {
+  background: #eef1ef;
+  color: #435148;
+}
+.admin-live-dot::before {
+  background: #63736a;
+}
+body.theme-dark .admin-page-modal .admin-dialog {
+  color: #edf0ee;
+}
+body.theme-dark .admin-page-modal .admin-header h2,
+body.theme-dark .admin-page-modal .admin-panel-heading strong,
+body.theme-dark .admin-account-controls h3,
+body.theme-dark .admin-inventory-form h3,
+body.theme-dark .admin-filament-form h3,
+body.theme-dark .admin-payment-mode strong {
+  color: #f1f3f2;
+}
+body.theme-dark .admin-page-modal .account-kicker,
+body.theme-dark .admin-page-modal .admin-description,
+body.theme-dark .admin-panel-heading small,
+body.theme-dark .admin-payment-mode small,
+body.theme-dark .admin-table th,
+body.theme-dark .admin-filter,
+body.theme-dark .admin-inventory-form label,
+body.theme-dark .admin-filament-form label {
+  color: #aeb7b1;
+}
+body.theme-dark .admin-tab,
+body.theme-dark .admin-table-wrap,
+body.theme-dark .admin-inventory-form,
+body.theme-dark .admin-filament-form,
+body.theme-dark .admin-inside-form,
+body.theme-dark .admin-payment-mode {
+  border-color: #363c39;
+  background: #1b1e1d;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+body.theme-dark .admin-tab {
+  color: #aeb7b1;
+}
+body.theme-dark .admin-tab:hover {
+  border-color: #626b65;
+  background: #242826;
+}
+body.theme-dark .admin-tab.is-selected {
+  border-color: #727c75;
+  background: #2a2e2c;
+  color: #f1f3f2;
+}
+body.theme-dark .admin-table th {
+  background: #242826;
+}
+body.theme-dark .admin-table td {
+  border-color: #303633;
+  color: #dce1dd;
+}
+body.theme-dark .admin-account-controls input,
+body.theme-dark .admin-account-controls textarea,
+body.theme-dark .admin-inventory-form input,
+body.theme-dark .admin-inventory-form select,
+body.theme-dark .admin-filament-form input,
+body.theme-dark .admin-filament-form select,
+body.theme-dark .admin-inside-form input,
+body.theme-dark .admin-inside-form select {
+  border-color: #4a514c;
+  background: #121514;
+  color: #f1f3f2;
+}
+body.theme-dark .admin-refresh,
+body.theme-dark .admin-action-row button {
+  border-color: #4a514c;
+  background: #242826;
+  color: #e4e9e5;
+}
+body.theme-dark .admin-payment-cycle {
+  border-color: #4a514c;
+  background: #242826;
+  color: #f1f3f2;
+}
+body.theme-dark .admin-payment-cycle:hover {
+  border-color: #89938c;
+  background: #2c312e;
+}
+body.theme-dark .admin-payment-cycle small,
+body.theme-dark .admin-payment-cycle svg {
+  color: #aeb7b1;
+}
+body.theme-dark .admin-primary-button,
+body.theme-dark .admin-inside-form .admin-primary-button,
+body.theme-dark .admin-inventory-form .admin-primary-button,
+body.theme-dark .admin-filament-form .admin-primary-button {
+  background: #e8ece9;
+  color: #1c231f;
+}
+@media (max-width: 700px) {
+  .admin-payment-mode { align-items: stretch; }
+  .admin-payment-cycle { width: 100%; }
+}
