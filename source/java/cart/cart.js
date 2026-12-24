@@ -253,16 +253,16 @@
     const payPersonOption = document.querySelector("[data-pay-in-person]");
     const payPersonNote = document.querySelector("[data-pay-person-note]");
     let selectedPayment = "card";
-    const payInPersonEnabled = () => localStorage.getItem(payInPersonKey) === "true";
+    const readPaymentMode = () => { const mode = localStorage.getItem("strata-payment-mode-v1"); return ["person", "both", "card"].includes(mode) ? mode : localStorage.getItem(payInPersonKey) === "true" ? "both" : "card"; };
     const applyPayInPersonSetting = () => {
-      const enabled = payInPersonEnabled();
+      const mode = readPaymentMode();
+      const enabled = mode !== "card";
       if (payPersonOption) {
         payPersonOption.hidden = !enabled;
         payPersonOption.disabled = !enabled;
       }
-      if (!enabled && selectedPayment === "person") {
-        setPaymentMethod("card");
-      }
+      if (!enabled && selectedPayment === "person") setPaymentMethod("card");
+      if (mode === "person" && selectedPayment !== "person") setPaymentMethod("person");
     };
     const setPaymentMethod = (method = selectedPayment) => {
       selectedPayment = method;

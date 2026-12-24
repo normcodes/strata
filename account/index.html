@@ -9,12 +9,12 @@
   <link rel="stylesheet" href="../source/style/auth.css?v=auth-24">
   <link rel="stylesheet" href="../source/style/cart.css?v=cart-7">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-  <script src="../source/java/theme.js?v=theme-5" defer></script>
+  <script src="../source/java/theme.js?v=theme-6" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js" defer></script>
-  <script src="../source/java/auth/firebase-auth.js?v=auth-24" defer></script>
-  <script src="../source/java/cart/cart.js?v=cart-7" defer></script>
+  <script src="../source/java/auth/firebase-auth.js?v=auth-25" defer></script>
+  <script src="../source/java/cart/cart.js?v=cart-8" defer></script>
 </head>
 <body data-base-path="../" data-account-page>
   <a class="skip-link" href="#account-main">Skip to account</a>
@@ -22,7 +22,7 @@
     <div class="header-inner">
       <a class="brand" href="../" aria-label="Home"><span class="brand-mark"><img src="../assets/images/strata-logo.png" alt=""></span><span class="brand-wordmark">STRATA</span></a>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation"><ul class="nav-list"><li class="nav-item"><a class="nav-link" href="../shop/">Shop</a></li><li class="nav-item"><a class="nav-link" href="../our-story/">Explore</a></li><li class="nav-item"><a class="nav-link" href="../support/">Support</a></li></ul></nav>
-      <div class="header-actions"><button class="location-select" type="button" data-location-toggle aria-label="Location: United States"><i data-lucide="globe-2" aria-hidden="true"></i><span data-location-label>US</span></button><button class="language-select" type="button" data-language-toggle aria-label="Language: English"><i data-lucide="languages" aria-hidden="true"></i><span data-language-label>EN</span></button><a class="cart-link" href="../shop/" aria-label="Cart, 0 items" title="Cart"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><i data-lucide="sun" aria-hidden="true"></i><span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span><i data-lucide="moon" aria-hidden="true"></i></button><button class="account-icon" type="button" aria-label="Account" title="Account"><i data-lucide="user-round" aria-hidden="true"></i></button></div>
+      <div class="header-actions"><button class="location-select" type="button" data-location-toggle aria-label="Location: United States"><i data-lucide="globe-2" aria-hidden="true"></i><span data-location-label>US</span></button><button class="language-select" type="button" data-language-toggle aria-label="Language: English"><i data-lucide="languages" aria-hidden="true"></i><span data-language-label>EN</span></button><a class="cart-link" href="../shop/" aria-label="Cart, 0 items" title="Cart"><i data-lucide="shopping-cart" aria-hidden="true"></i><b data-cart-count>0</b></a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span data-theme-icon><i data-lucide="moon" aria-hidden="true"></i></span></button><button class="account-icon" type="button" aria-label="Account" title="Account"><i data-lucide="user-round" aria-hidden="true"></i></button></div>
     </div>
   </header>
   <main id="account-main" class="account-page" data-account-page-content>
@@ -30,7 +30,7 @@
       <div class="account-page-heading"><div><p class="account-page-eyebrow">Account</p><h1 data-account-page-title>Sign in to continue</h1><p data-account-page-intro>Access your orders, saved details, coupons, and profile settings.</p></div><button class="account-page-signin" type="button" data-account-page-signin>Sign in / Create account</button></div>
       <div class="account-page-signed-out" data-account-page-signed-out><div class="account-page-empty"><i data-lucide="user-round" aria-hidden="true"></i><strong>Your account</strong><p>Sign in to manage your profile and see your account activity.</p><button class="account-submit" type="button" data-account-page-signin>Sign in / Create account</button></div></div>
       <div class="account-page-signed-in" data-account-page-signed-in hidden>
-        <div class="account-page-profile"><div class="account-avatar" data-account-page-avatar>S</div><div><strong data-account-page-email>—</strong><span>Signed in</span></div><button class="account-page-secondary" type="button" data-account-page-edit>Edit profile</button><button class="account-page-secondary" type="button" data-account-page-signout>Log out</button></div>
+        <div class="account-page-profile"><div class="account-avatar" data-account-page-avatar>S</div><div><strong data-account-page-email>—</strong><span>Signed in</span></div><button class="account-page-secondary" type="button" data-account-page-signout>Log out</button></div>
         <div class="account-page-tabs" role="tablist" aria-label="Account sections"><button class="account-page-tab is-selected" type="button" data-account-page-tab="orders"><i data-lucide="package-check" aria-hidden="true"></i><span>Orders</span></button><button class="account-page-tab" type="button" data-account-page-tab="coupons"><i data-lucide="ticket-percent" aria-hidden="true"></i><span>Coupons</span></button><button class="account-page-tab" type="button" data-account-page-tab="gift-cards"><i data-lucide="gift" aria-hidden="true"></i><span>Gift cards</span></button><button class="account-page-tab" type="button" data-account-page-tab="settings"><i data-lucide="settings-2" aria-hidden="true"></i><span>Settings</span></button></div>
         <section class="account-page-panel" data-account-page-panel="orders"><p class="account-page-panel-label">Order history</p><h2>Your orders</h2><p>Your orders will appear here after checkout is enabled.</p><a class="account-page-link" href="../shop/">Continue shopping</a></section>
         <section class="account-page-panel" data-account-page-panel="coupons" hidden><p class="account-page-panel-label">Offers</p><h2>Coupons</h2><p>Available coupons and saved offers will appear here.</p></section>

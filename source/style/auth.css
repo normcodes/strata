@@ -265,3 +265,44 @@ body.theme-dark .admin-inventory-form input, body.theme-dark .admin-inventory-fo
 body.theme-dark .admin-inventory-row { border-color: #34383a; background: #1b1d1e; }
 body.theme-dark .admin-inventory-row span { color: #aeb4b0; }
 @media (max-width: 620px) { .admin-inventory-row { align-items: flex-start; flex-direction: column; } .admin-inventory-row span { text-align: left; } }
+
+/* Inventory and filament management */
+.admin-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.admin-inventory-form, .admin-filament-form { display: grid; gap: 13px; margin-top: 14px; padding: 16px; border: 1px solid #e1e9e3; border-radius: 11px; background: #f8fbf8; }
+.admin-inventory-form h3, .admin-filament-form h3 { margin: 0; color: #32483a; font-size: 12px; }
+.admin-inventory-form label, .admin-filament-form label { display: grid; gap: 5px; color: #516057; font-size: 10px; font-weight: 750; }
+.admin-inventory-form input, .admin-inventory-form select, .admin-filament-form input, .admin-filament-form select { width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid #d6e1d9; border-radius: 5px; outline: 0; background: #fff; color: #19221c; font: inherit; font-size: 12px; }
+.admin-inventory-form .admin-primary-button, .admin-filament-form .admin-primary-button { justify-self: start; border: 0; background: var(--green); color: #fff; }
+.admin-inventory-summary { display: grid; gap: 7px; margin-top: 14px; }
+.admin-inventory-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid #e1e9e3; border-radius: 9px; background: #fff; }
+.admin-inventory-row strong { color: #26372b; font-size: 11px; }
+.admin-inventory-row span { color: #718078; font-size: 10px; text-align: right; }
+body.theme-dark .admin-inventory-form, body.theme-dark .admin-filament-form { border-color: #34383a; background: #121415; }
+body.theme-dark .admin-inventory-form h3, body.theme-dark .admin-filament-form h3, body.theme-dark .admin-inventory-row strong { color: #e0e4e1; }
+body.theme-dark .admin-inventory-form label, body.theme-dark .admin-filament-form label { color: #b8c0bb; }
+body.theme-dark .admin-inventory-form input, body.theme-dark .admin-inventory-form select, body.theme-dark .admin-filament-form input, body.theme-dark .admin-filament-form select { border-color: #454a4b; background: #1b1d1e; color: #f0f1f0; }
+body.theme-dark .admin-inventory-row { border-color: #34383a; background: #1b1d1e; }
+body.theme-dark .admin-inventory-row span { color: #aeb4b0; }
+@media (max-width: 620px) { .admin-inventory-row { align-items: flex-start; flex-direction: column; } .admin-inventory-row span { text-align: left; } }
+
+/* Dedicated admin route: keep the workspace in the page, not a popup. */
+[data-admin-page] .admin-page { display: none; }
+.admin-page-modal { position: static; z-index: auto; display: block; min-height: calc(100vh - 68px); padding: 0; }
+.admin-page-modal .admin-backdrop, .admin-page-modal > .admin-dialog > .account-close { display: none; }
+.admin-page-modal .admin-dialog { width: min(100%, 1120px); max-height: none; min-height: calc(100vh - 68px); margin: 0 auto; overflow: visible; padding: clamp(48px, 7vw, 96px) 24px 110px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.admin-page-modal .admin-header { padding-bottom: 24px; }
+.admin-page-modal .admin-header h2 { font-size: clamp(38px, 6vw, 68px); letter-spacing: -.06em; }
+.admin-payment-mode { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px; border: 1px solid #dce6df; border-radius: 11px; background: #f8fbf8; }
+.admin-payment-mode > div:first-child { display: grid; gap: 4px; }
+.admin-payment-mode strong { color: #26372b; font-size: 12px; }
+.admin-payment-mode small { color: #718078; font-size: 10px; }
+.admin-payment-mode-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; min-width: min(100%, 390px); }
+.admin-payment-mode-buttons button { min-height: 36px; padding: 0 10px; border: 1px solid #cddbd0; border-radius: 7px; background: #fff; color: #385441; font-size: 10px; font-weight: 800; cursor: pointer; }
+.admin-payment-mode-buttons button:hover { border-color: #8caf96; background: #f1f8f2; }
+.admin-payment-mode-buttons button.is-selected { border-color: var(--green); background: var(--green); color: #fff; box-shadow: 0 0 0 2px rgba(10,170,79,.12); }
+body.theme-dark .admin-payment-mode { border-color: #34383a; background: #121415; }
+body.theme-dark .admin-payment-mode strong { color: #e0e4e1; }
+body.theme-dark .admin-payment-mode small { color: #aeb4b0; }
+body.theme-dark .admin-payment-mode-buttons button { border-color: #454a4b; background: #1b1d1e; color: #d4d9d6; }
+body.theme-dark .admin-payment-mode-buttons button.is-selected { border-color: var(--green); background: var(--green); color: #fff; }
+@media (max-width: 700px) { .admin-payment-mode { align-items: stretch; flex-direction: column; } .admin-payment-mode-buttons { width: 100%; min-width: 0; } .admin-page-modal .admin-dialog { padding: 48px 16px 80px; } }
